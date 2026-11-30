@@ -38,7 +38,14 @@ load_watchping() {
 
 	config_get interface "$1" interface
 	config_get timeout "$1" timeout
-	config_get pinghosts "$1" pinghosts "8.8.8.8"
+	config_get pinghosts "$1" pinghosts
+	if [ -z "$pinghosts" ]; then
+		if [ "$1" = "watchping6" ] || [ "$interface" = "wan6" ]; then
+			pinghosts="2620:fe::fe 2606:4700:4700::1111"
+		else
+			pinghosts="9.9.9.9 1.1.1.1"
+		fi
+	fi
 	config_get pinginterval "$1" pinginterval
 
 	error=""
