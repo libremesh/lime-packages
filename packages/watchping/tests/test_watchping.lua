@@ -14,10 +14,7 @@ describe("watchping lime configuration #watchping", function()
 		watchping.configure()
 
 		assert.are.equal("9.9.9.9 1.1.1.1", uci:get("system", "watchping", "pinghosts"))
-		assert.are.equal(
-			"2620:fe::fe 2606:4700:4700::1111",
-			uci:get("system", "watchping6", "pinghosts")
-		)
+		assert.are.equal("2620:fe::fe 2606:4700:4700::1111", uci:get("system", "watchping6", "pinghosts"))
 	end)
 
 	it("writes ping targets configured in lime network options", function()
@@ -87,10 +84,7 @@ config lime network
 		watchping.configure()
 
 		assert.are.equal("9.9.9.9 1.1.1.1", uci:get("system", "watchping", "pinghosts"))
-		assert.are.equal(
-			"2620:fe::fe 2606:4700:4700::1111",
-			uci:get("system", "watchping6", "pinghosts")
-		)
+		assert.are.equal("2620:fe::fe 2606:4700:4700::1111", uci:get("system", "watchping6", "pinghosts"))
 	end)
 
 	it("updates lime-managed pinghosts when lime configuration changes", function()
