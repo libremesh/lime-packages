@@ -15,6 +15,22 @@ run_hooks() {
 	done
 }
 
+interface_is_up() {
+	# Some virtual interfaces report unknown instead of up.
+	case "$(cat "/sys/class/net/$1/operstate" 2>/dev/null)" in
+	up | unknown) return 0 ;;
+	esac
+	return 1
+}
+
+interface_has_ipv4_address() {
+	ip -4 addr show dev "$1" 2>/dev/null | grep -q '^[[:space:]]*inet '
+}
+
+interface_has_ipv6_address() {
+	ip -6 addr show dev "$1" scope global 2>/dev/null | grep -q '^[[:space:]]*inet6 '
+}
+
 watchping_ping() {
 	local ifname="$1"
 	local timeout="$2"
@@ -49,13 +65,38 @@ watchping_ping() {
 		time_now="${time_now%%.*}"
 		time_lastcheck="$time_now"
 
-		for host in $pinghosts; do
-			if ping -I "$ifname" -c 1 "$host" >/dev/null; then
+		matching_pinghosts=""
+		if interface_is_up "$ifname"; then
+			have_ipv4=0
+			have_ipv6=0
+			interface_has_ipv4_address "$ifname" && have_ipv4=1
+			interface_has_ipv6_address "$ifname" && have_ipv6=1
+
+			for host in $pinghosts; do
+				case "$host" in
+				*:*)
+					[ "$have_ipv6" = 1 ] && matching_pinghosts="$matching_pinghosts $host"
+					;;
+				*[!0-9.]*)
+					{ [ "$have_ipv4" = 1 ] || [ "$have_ipv6" = 1 ]; } &&
+						matching_pinghosts="$matching_pinghosts $host"
+					;;
+				*)
+					[ "$have_ipv4" = 1 ] && matching_pinghosts="$matching_pinghosts $host"
+					;;
+				esac
+			done
+		fi
+
+		ping_success=0
+		for host in $matching_pinghosts; do
+			if ping -I "$ifname" -c 1 "$host" >/dev/null 2>&1; then
 				time_lastcheck_withinternet="$time_now"
-			else
-				time_diff="$((time_now - time_lastcheck_withinternet))"
+				ping_success=1
 			fi
 		done
+
+		[ "$ping_success" = 0 ] && time_diff="$((time_now - time_lastcheck_withinternet))"
 
 		if [ "$time_diff" -ge "$timeout" ] && [ "$last_hooks_run" != "fail" ]; then
 			logger -p daemon.info -t "watchping[$$]" "no ping reply for $time_diff seconds. Running $hookname-fail.d hooks..."
