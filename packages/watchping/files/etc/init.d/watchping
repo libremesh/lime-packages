@@ -120,7 +120,7 @@ service_triggers() {
 	config_load system
 	config_foreach watch_interfaces watchping
 
-	procd_add_reload_trigger "watchping"
+	procd_add_reload_trigger "system"
 	if [ "$trigger_interfaces" ]; then
 		for iface in $trigger_interfaces; do
 			logger -p user.info -t "watchping" "adding ifup trigger for $iface"
