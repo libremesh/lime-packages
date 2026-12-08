@@ -7,6 +7,7 @@
 START=99
 USE_PROCD=1
 PROG=/usr/bin/watchping
+FIRST_TASK="1"
 
 append_string() {
 	local varname="$1"
@@ -35,25 +36,67 @@ load_watchping() {
 	local timeout
 	local pinghosts
 	local pinginterval
+	local device
+	local device_boot_delay
+	local hookname
 
 	config_get interface "$1" interface
 	config_get timeout "$1" timeout
 	config_get pinghosts "$1" pinghosts "8.8.8.8"
 	config_get pinginterval "$1" pinginterval
+	config_get device "$1" device ""
+	config_get device_boot_delay "$1" device_boot_delay "30s"
+	config_get hookname "$1" hookname
 
+	# By default the hookname if unspecified is the interface name
+	[ -z "$hookname" ] && hookname="$interface"
 	error=""
 
+	# Equivalent of `uci -P /var/state get network.$interface.ifname`
+	# The ifname option stored in /var/state/network together with up=1
+	# gives the exact network device's name of an 'up' interface
 	ifname="$(uci_get_state network "$interface" ifname)"
 
-	[ -z "$ifname" ] && {
-		logger -p user.info -t "watchping" "interface $interface does not exist (yet?) waiting 30 seconds to try again"
-		sleep 30
+	# Wait 15s at the first start of watchping service to avoid waiting the default device_boot_delay which is meant for slower devices
+	# In a gateway in case of usage of 'babeld-auto-gw-mode' this means: be quicker in restart sharing your default route after a boot
+	# A delay of 10-15s is required on a cudy_wr3000s-v1 running openwrt-25.12.6 which has a 1300MHz dual core SoC and it's rapid to boot
+	# Another slower device should fall in the device_boot_delay, by default of 30s and wait more
+	if [ -z "$ifname" ] && [ "$FIRST_TASK" = "1" ]; then
+		FIRST_TASK="0"
+		sleep 15
 		ifname="$(uci_get_state network "$interface" ifname)"
-		[ -z "$ifname" ] && {
-			logger -p user.info -t "watchping" "interface $interface does not exist in openwrt but continuing..."
-			ifname="$interface"
-		}
-	}
+	fi
+
+	if [ -z "$device" ]; then
+		# Wait introduced for ethernet attached wifi devices which could take some time to boot
+		if [ -z "$ifname" ]; then
+			logger -p user.info -t "watchping" "interface $interface doesn't have a usable network device (yet?) waiting $device_boot_delay to try again"
+			timetoseconds "$device_boot_delay"
+			boot_delay="$seconds"
+			sleep "$boot_delay"
+			ifname="$(uci_get_state network "$interface" ifname)"
+			if [ -z "$ifname" ]; then
+				# If the network device doesn't exist do not start the watchping task
+				# The watchping service is restarted by the the service triggers if the network device came up
+				logger -p user.info -t "watchping" "interface $interface doesn't have a usable network device after $device_boot_delay! Exiting"
+				return
+			fi
+		fi
+	else
+		# Use the network device specified in the watchping's task configuration
+		# It is allowed to specify an empty network device, this is meant to allow devices which do not have a wan interface to ping an internet target
+		# This is doable avoiding to specify a ping interface or setting an empty one, like in this case via `ping -I '' 1.1.1.1`
+		# If a hookname is not specified watchping will try to load hooks from `/etc/watchping/-ok.d/` and `/etc/watchping/-fail.d/`
+		logger -p user.info -t "watchping" "using manually configured network device '$device'"
+		ifname="$device"
+	fi
+
+	# If the network device is not empty and doesn't exist do not start the watchping task
+	# The watchping service is restarted by the the service triggers if the interface came up
+	if [ -n "$ifname" ] && [ ! -r "/sys/class/net/$ifname/ifindex" ]; then
+		logger -p daemon.info -t "watchping" "network device '$ifname' unsupported or not found! Exiting"
+		return
+	fi
 
 	timetoseconds "$timeout"
 	timeout="$seconds"
@@ -83,16 +126,17 @@ load_watchping() {
 	}
 
 	procd_open_instance
-	procd_set_param command $PROG "$ifname" "$timeout" "$pinghosts" "$pinginterval" "$interface"
+	procd_set_param command $PROG "$ifname" "$timeout" "$pinghosts" "$pinginterval" "$hookname"
 	procd_set_param stderr 1
 	procd_close_instance
 
-	logger -p user.info -t "watchping" "started task (interface=$ifname;timeout=$timeout;pinghosts=$pinghosts;pinginterval=$pinginterval;hookname=$interface)"
+	logger -p user.info -t "watchping" "started task (ifname=$ifname;timeout=$timeout;pinghosts=$pinghosts;pinginterval=$pinginterval;hookname=$hookname)"
 }
 
 start_service() {
 	config_load system
-	if [ -n "$(uci show system.@watchping[0])" ]; then # at least one watchping section exists
+	if [ -n "$(uci show system.@watchping[0])" ]; then
+		# at least one watchping section exists
 		logger -p user.info -t "watchping" "starting all tasks"
 		config_foreach load_watchping watchping
 		logger -p user.info -t "watchping" "all tasks started"
@@ -108,15 +152,22 @@ watch_interfaces() {
 	trigger_interfaces="${ping_interface} ${trigger_interfaces} "
 }
 
+# Registered triggers are visible via `ubus call service list '{"verbose": true}'`
 service_triggers() {
 	local trigger_interfaces
 	config_load system
 	config_foreach watch_interfaces watchping
 
+	# reload when the package is updated
 	procd_add_reload_trigger "watchping"
+
+	# restart when after a /sbin/reload_config some watchping's task configuration changed
+	procd_add_config_trigger "config.change" "system" /etc/init.d/watchping restart
 	if [ "$trigger_interfaces" ]; then
 		for iface in $trigger_interfaces; do
 			logger -p user.info -t "watchping" "adding ifup trigger for $iface"
+
+			# restart when the interface change state (up/down)
 			procd_add_interface_trigger "interface.*.up" "$iface" /etc/init.d/watchping restart
 			procd_add_interface_trigger "interface.*.update" "$iface" /etc/init.d/watchping restart
 		done
