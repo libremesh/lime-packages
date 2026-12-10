@@ -5,12 +5,14 @@ uci -q get system.@watchping[0] || {
         set system.watchping=watchping
         set system.watchping.interface=wan
         set system.watchping.timeout=2m
-        set system.watchping.pinghosts=8.8.8.8
+        set system.watchping.pinghosts='9.9.9.9 1.1.1.1'
+        set system.watchping.lime_generated_pinghosts='9.9.9.9 1.1.1.1'
         set system.watchping.pinginterval=20s
         set system.watchping6=watchping
         set system.watchping6.interface=wan6
         set system.watchping6.timeout=2m
-        set system.watchping6.pinghosts=2001:470:20::2
+        set system.watchping6.pinghosts='2620:fe::fe 2606:4700:4700::1111'
+        set system.watchping6.lime_generated_pinghosts='2620:fe::fe 2606:4700:4700::1111'
         set system.watchping6.pinginterval=20s
         commit system
 EOF
