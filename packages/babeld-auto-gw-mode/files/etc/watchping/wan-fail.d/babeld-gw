@@ -14,7 +14,8 @@ if not conn then
 end
 
 local wan4_status = conn:call("network.interface.wan", "status", {})
-local wan_ifc = wan4_status.device
+if wan4_status.proto == "none" then return end
+local wan_ifc = wan4_status.l3_device
 
 --! Do our best to select only the "original" default route installed. Using grep because
 --! using the dev argument removes the dev part of the ip route output.
