@@ -55,6 +55,10 @@ concurrency:
   group: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'physical-lab-shared' || format('build-firmware-{0}', github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # aparcar/openwrt-tests changes might break libremesh-tests lets keep it pinned to a known-good commit for now.
+  OPENWRT_TESTS_REF: cd90095dacfd46ebaa18eea5ac1946c4f5476f3d # main @ 2026-12-10
+
 jobs:
   prepare-matrix:
     runs-on: ubuntu-latest
@@ -562,7 +566,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: aparcar/openwrt-tests
-          ref: main
+          ref: ${{ env.OPENWRT_TESTS_REF }}
           path: openwrt-tests
 
       - name: Set OPENWRT_TESTS_DIR for pytest
@@ -827,7 +831,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: aparcar/openwrt-tests
-          ref: main
+          ref: ${{ env.OPENWRT_TESTS_REF }}
           path: openwrt-tests
 
       - name: Set OPENWRT_TESTS_DIR for pytest
@@ -953,7 +957,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: aparcar/openwrt-tests
-          ref: main
+          ref: ${{ env.OPENWRT_TESTS_REF }}
           path: openwrt-tests
 
       - name: Set OPENWRT_TESTS_DIR for pytest
@@ -1055,7 +1059,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: aparcar/openwrt-tests
-          ref: main
+          ref: ${{ env.OPENWRT_TESTS_REF }}
           path: openwrt-tests
 
       - name: Set OPENWRT_TESTS_DIR for pytest
@@ -1176,7 +1180,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: aparcar/openwrt-tests
-          ref: main
+          ref: ${{ env.OPENWRT_TESTS_REF }}
           path: openwrt-tests
 
       - name: Set OPENWRT_TESTS_DIR for pytest
