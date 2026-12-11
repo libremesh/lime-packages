@@ -12,7 +12,7 @@ if not conn then
 end
 
 local wan4_status = conn:call("network.interface.wan", "status", {})
-local wan_ifc = wan4_status.device
+local wan_ifc = wan4_status.l3_device
 
 --! change the default route from the nonworking metric value to the working metric value
 local nonworking_route = utils.unsafe_shell("ip route show default metric 84831 | grep " .. wan_ifc):gsub("\n","")
