@@ -110,6 +110,12 @@ config lime network
 
 #   option autoap_enabled 0                             # Requires lime-ap-watchping installed. If enabled AP SSID is changed to ERROR when network issues
 #   option autoap_hosts "8.8.8.8 141.1.1.1"             # Requires lime-ap-watchping installed. Hosts used to check if the network is working fine
+
+# Hosts used by watchping to check Internet connectivity through the WAN interfaces.
+# These values are written to system.watchping.pinghosts and system.watchping6.pinghosts by lime-config.
+# Values manually set in /etc/config/system are preserved; remove or adapt them there if needed.
+#   option watchping_ipv4_hosts '9.9.9.9 1.1.1.1'       # Requires watchping installed. Default: Quad9 and Cloudflare IPv4 anycast resolvers
+#   option watchping_ipv6_hosts '2620:fe::fe 2606:4700:4700::1111' # Requires watchping installed. Default: Quad9 and Cloudflare IPv6 anycast resolvers
     option use_odhcpd false
 
 #########################################################
