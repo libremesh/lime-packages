@@ -1,4 +1,4 @@
-#!/bin/lua
+#!/usr/bin/lua
 
 local fs = require("nixio.fs")
 local json = require("luci.jsonc")

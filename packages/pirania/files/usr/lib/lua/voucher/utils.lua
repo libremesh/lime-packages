@@ -1,4 +1,4 @@
-#!/bin/lua
+#!/usr/bin/lua
 local nixio = require("nixio")
 
 local utils = {}

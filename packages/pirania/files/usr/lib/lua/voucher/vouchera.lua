@@ -1,4 +1,4 @@
-#!/bin/lua
+#!/usr/bin/lua
 
 local store = require("voucher.store")
 local config = require("voucher.config")
