@@ -1,3 +1,5 @@
+#!/usr/bin/lua
+
 local utils = require("lime.utils")
 local wireless = require("lime.wireless")
 

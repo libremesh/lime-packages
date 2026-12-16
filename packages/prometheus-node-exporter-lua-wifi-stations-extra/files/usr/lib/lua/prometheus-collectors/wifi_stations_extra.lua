@@ -1,3 +1,5 @@
+#!/usr/bin/lua
+
 local ubus = require("ubus")
 local iwinfo = require("iwinfo")
 

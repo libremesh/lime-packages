@@ -1,3 +1,5 @@
+#!/usr/bin/lua
+
 local libuci = require("uci")
 
 local function scrape()

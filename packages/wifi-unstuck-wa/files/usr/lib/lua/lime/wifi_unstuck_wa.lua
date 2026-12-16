@@ -1,3 +1,5 @@
+#!/usr/bin/lua
+
 local config = require("lime.config")
 local utils = require("lime.utils")
 local iwinfo = require("iwinfo")

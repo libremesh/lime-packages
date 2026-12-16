@@ -1,3 +1,4 @@
+#!/usr/bin/lua
 local utils = require("lime.utils")
 local json = require("luci.jsonc")
 local libuci = require("uci")

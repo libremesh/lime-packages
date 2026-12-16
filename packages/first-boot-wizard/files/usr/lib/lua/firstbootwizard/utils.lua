@@ -1,3 +1,4 @@
+#!/usr/bin/lua
 local utils = {}
 
 local ft = require("firstbootwizard.functools")

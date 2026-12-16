@@ -1,3 +1,5 @@
+#!/usr/bin/lua
+
 local vouchera = require("voucher.vouchera")
 local utils = require("voucher.utils")
 

@@ -1,3 +1,5 @@
+#!/usr/bin/lua
+
 local fs = require("nixio.fs")
 local utils = require("lime.utils")
 local config = require("lime.config")

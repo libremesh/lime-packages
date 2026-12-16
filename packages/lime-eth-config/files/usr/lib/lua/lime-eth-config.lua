@@ -1,3 +1,4 @@
+#!/usr/bin/lua
 -- LibreMesh
 -- Generic hook to be called as a symbolic link for each ref type
 -- Copyright (C) 2025  Javier Jorge

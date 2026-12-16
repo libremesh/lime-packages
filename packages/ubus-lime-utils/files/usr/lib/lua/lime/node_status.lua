@@ -1,3 +1,5 @@
+#!/usr/bin/lua
+
 local limewireless = require("lime.wireless")
 local iwinfo = require("iwinfo")
 local utils = require("lime.utils")

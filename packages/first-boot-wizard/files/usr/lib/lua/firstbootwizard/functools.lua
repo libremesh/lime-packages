@@ -1,3 +1,4 @@
+#!/usr/bin/lua
 local functools = {}
 
 -- Lua implementation of the curry function

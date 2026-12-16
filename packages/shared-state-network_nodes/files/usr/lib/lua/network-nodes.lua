@@ -1,3 +1,5 @@
+#!/usr/bin/lua
+
 local shared_state = require("shared-state")
 local utils = require("lime.utils")
 local config = require("lime.config")
