@@ -1,8 +1,7 @@
 #!/usr/bin/env lua
---! SPDX-License-Identifier: AGPL-3.0-only
---!
---! Copyright (C) 2020 LibreMesh.org
---! Copyright 2020 Santiago Piccinini <spiccinini@altermindi.net>
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- Copyright (C) 2020 LibreMesh.org
+-- Copyright 2020 Santiago Piccinini <spiccinini@altermindi.net>
 
 local json = require("luci.jsonc")
 local utils = require("lime.utils")
@@ -108,7 +107,7 @@ function pkg.firmware_upgrade(fw_path, preserve_config, metadata, fw_type)
 
 	metadata["config_preserved"] = preserve_config or false
 
-	--! store info of the current firmware
+	-- store info of the current firmware
 	local current_fw_description = utils.release_info()["DISTRIB_DESCRIPTION"]
 	if current_fw_description then
 		metadata["old_release_description"] = current_fw_description
@@ -116,7 +115,7 @@ function pkg.firmware_upgrade(fw_path, preserve_config, metadata, fw_type)
 
 	metadata["local_timestamp"] = os.time()
 
-	--! Use the BACKUP_EXTRA_DIR function of lime-sysupgrade to store the medatada file
+	-- Use the BACKUP_EXTRA_DIR function of lime-sysupgrade to store the medatada file
 	utils.unsafe_shell("mkdir -p " .. pkg.LIME_SYSUPGRADE_BACKUP_EXTRA_DIR .. "/etc")
 	local meta_file_path = pkg.LIME_SYSUPGRADE_BACKUP_EXTRA_DIR .. pkg.UPGRADE_METADATA_FILE
 	if not utils.write_file(meta_file_path, json.stringify(metadata)) then
@@ -125,15 +124,15 @@ function pkg.firmware_upgrade(fw_path, preserve_config, metadata, fw_type)
 
 	pkg.set_upgrade_status(pkg.UPGRADE_STATUS_UPGRADING)
 	if fw_type == "sysupgrade" then
-		--! Give some time so the response can be returned to the client
+		-- Give some time so the response can be returned to the client
 		local cmd = "sleep 3; FORCE=1 " .. backup .. " lime-sysupgrade " .. fw_path
-		--! stdin must be /dev/null because of a tar bug when using gzip that tries to read from stin and fails
-		--! if it is closed
+		-- stdin must be /dev/null because of a tar bug when using gzip that tries to read from stin and fails
+		-- if it is closed
 		utils.execute_daemonized(cmd, "/tmp/lime-sysupgrade.log", "/dev/null")
 	elseif fw_type == "installer" then
 		utils.unsafe_shell("chmod +x " .. fw_path)
 		utils.execute_daemonized(fw_path, "/tmp/upgrade-installer.log", "/dev/null")
-		--! give the installer some time and try to collect the status up to that moment
+		-- give the installer some time and try to collect the status up to that moment
 		utils.unsafe_shell("sleep 10s")
 		local progress_status = utils.read_file("/tmp/upgrade-installer-status") or "unknown"
 		if progress_status == "failed" then

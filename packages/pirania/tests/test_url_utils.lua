@@ -1,5 +1,5 @@
---! Unit tests for URL encoding/decoding utilities in voucher/utils.lua
---! Tests the pure Lua implementation that replaces lucihttp
+-- Unit tests for URL encoding/decoding utilities in voucher/utils.lua
+-- Tests the pure Lua implementation that replaces lucihttp
 
 local utils = require("voucher.utils")
 

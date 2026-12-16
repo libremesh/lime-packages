@@ -1,9 +1,8 @@
 #!/usr/bin/lua
---! SPDX-License-Identifier: AGPL-3.0-or-later
---!
---! LibreMesh
---! Copyright (C) 2023  Javier Jorge <jjorge@inti.gob.ar>
---! Copyright (C) 2023  Asociación Civil Altermundi <info@altermundi.net>
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+-- LibreMesh
+-- Copyright (C) 2023  Javier Jorge <jjorge@inti.gob.ar>
+-- Copyright (C) 2023  Asociación Civil Altermundi <info@altermundi.net>
 
 local JSON = require("luci.jsonc")
 local network = require ("lime.network")

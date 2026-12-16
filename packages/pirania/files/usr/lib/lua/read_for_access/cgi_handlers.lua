@@ -1,3 +1,5 @@
+#!/usr/bin/lua
+
 local utils = require("voucher.utils")
 local read_for_access = require("read_for_access.read_for_access")
 local portal = require("portal.portal")

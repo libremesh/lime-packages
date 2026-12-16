@@ -1,8 +1,10 @@
+#!/usr/bin/lua
+
 local limewireless = require("lime.wireless")
 local iwinfo = require("iwinfo")
 local utils = require("lime.utils")
 
---! Functions used by get_node_status
+-- Functions used by get_node_status
 local node_status = {}
 
 function node_status.get_ips()
@@ -53,14 +55,14 @@ function node_status.get_station_stats(station)
 	local signal, chain = string.match(signal_str, "(%-?%d+)%s+%[(.-)%]")
 	station.signal = tonumber(signal)
 	station.chains = {}
-	--! succesive calls to this function will lead to an error
-	--! /usr/bin/lua: /usr/lib/lua/lime/node_status.lua:60: bad argument #1 to 'gmatch' (string expected, got nil)
-	--! stack traceback:
-	--! [C]: in function 'gmatch'
-	--! /usr/lib/lua/lime/node_status.lua:60: in function 'get_station_stats'
-	--! ...tate/publishers/shared-state-publish_wifi_links_info:32: in function 'get_wifi_links_info'
-	--! ...tate/publishers/shared-state-publish_wifi_links_info:45: in main chunk
-	--! [C]: ?
+	-- succesive calls to this function will lead to an error
+	-- /usr/bin/lua: /usr/lib/lua/lime/node_status.lua:60: bad argument #1 to 'gmatch' (string expected, got nil)
+	-- stack traceback:
+	-- [C]: in function 'gmatch'
+	-- /usr/lib/lua/lime/node_status.lua:60: in function 'get_station_stats'
+	-- ...tate/publishers/shared-state-publish_wifi_links_info:32: in function 'get_wifi_links_info'
+	-- ...tate/publishers/shared-state-publish_wifi_links_info:45: in main chunk
+	-- [C]: ?
 	if chain ~= nil then
 		for num in string.gmatch(chain, "%-?%d+") do
 			table.insert(station.chains, tonumber(num))
@@ -101,7 +103,7 @@ end
 function node_status.boardjson_get_ports()
 	local response_ports = {}
 	local board = utils.getBoardAsTable()
-	--! legacy swconfig devices support
+	-- legacy swconfig devices support
 	if board["switch"] ~= nil and board["switch"]["switch0"] ~= nil then
 		for _, role in ipairs(board["switch"]["switch0"]["roles"]) do
 			for port_number in string.gmatch(role["ports"], "%S+") do
@@ -116,7 +118,7 @@ function node_status.boardjson_get_ports()
 				end
 			end
 		end
-	--! DSA devices support
+	-- DSA devices support
 	elseif board["network"] ~= nil then
 		for switch_name, switch in pairs(board["network"]) do
 			if switch["ports"] ~= nil then
@@ -134,12 +136,12 @@ end
 function node_status.dsa_get_link_status(ports)
 	for _, port in ipairs(ports) do
 		local dsa = utils.unsafe_shell("ip link show " .. port["num"])
-		--! Match ifindex, ifname, link (optional), and operstate
+		-- Match ifindex, ifname, link (optional), and operstate
 		local ifindex, ifname, link, operstate = dsa:match("^(%d+): ([^:@]+)@?([^:]*):.-state (%S+)")
 		if ifindex and ifname and operstate then
 			port["device"] = port["num"]
 			port["num"] = tonumber(ifindex)
-			--! Handle optional link field
+			-- Handle optional link field
 			port["role"] = link ~= "" and link or nil
 			if port["role"] == nil then
 				port["role"] = ifname

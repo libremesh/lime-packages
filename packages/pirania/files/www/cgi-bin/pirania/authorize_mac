@@ -6,4 +6,4 @@ local redirect_url = handlers.authorize_mac()
 
 io.stdout:write("Status: 302 \r\n")
 io.stdout:write("Location: " .. redirect_url .. "\r\n")
-io.stdout:write("\r\n") --! indicate uhttpd to send the response
+io.stdout:write("\r\n") -- indicate uhttpd to send the response

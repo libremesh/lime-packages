@@ -19,21 +19,21 @@ function batadv.configure(args)
 
 	uci:set("network", "bat0", "interface")
 	uci:set("network", "bat0", "proto", "batadv")
-	--! BATMAN_V uses throughput rather than packet loss (as in BATMAN_IV) for evaluating
-	--! the quality of a link. Still, by default we continue selecting BATMAN_IV
+	-- BATMAN_V uses throughput rather than packet loss (as in BATMAN_IV) for evaluating
+	-- the quality of a link. Still, by default we continue selecting BATMAN_IV
 	local routing_algo = config.get("network", "batadv_routing_algo", "BATMAN_IV")
 	uci:set("network", "bat0", "routing_algo", routing_algo)
 	uci:set("network", "bat0", "bridge_loop_avoidance", "1")
 	uci:set("network", "bat0", "multicast_mode", "0")
-	--! by default, BATMAN-adv sends out one Originator Message (OGM) every second (orig_interval=1000)
-	--! in a network with static nodes, a larger interval between OGM packets can be used (e.g. 2000)
-	--! see https://github.com/libremesh/lime-packages/issues/1010
+	-- by default, BATMAN-adv sends out one Originator Message (OGM) every second (orig_interval=1000)
+	-- in a network with static nodes, a larger interval between OGM packets can be used (e.g. 2000)
+	-- see https://github.com/libremesh/lime-packages/issues/1010
 	local orig_interval = config.get("network", "batadv_orig_interval", "2000")
 	uci:set("network", "bat0", "orig_interval", orig_interval)
 
-	--! if anygw enabled disable DAT that doesn't play well with it
-	--! and set gw_mode=client everywhere. Since there's no gw_mode=server, this makes bat0 never forward requests
-	--! so a rogue DHCP server doesn't affect whole network (DHCP requests are always answered locally)
+	-- if anygw enabled disable DAT that doesn't play well with it
+	-- and set gw_mode=client everywhere. Since there's no gw_mode=server, this makes bat0 never forward requests
+	-- so a rogue DHCP server doesn't affect whole network (DHCP requests are always answered locally)
 	for _, proto in pairs(config.get("network", "protocols")) do
 		if proto == "anygw" then
 			uci:set("network", "bat0", "distributed_arp_table", "0")
@@ -43,7 +43,7 @@ function batadv.configure(args)
 	uci:save("network")
 	lan.setup_interface("bat0", nil)
 
-	--! enable alfred on bat0 if installed
+	-- enable alfred on bat0 if installed
 	if utils.is_installed("alfred") then
 		uci:set("alfred", "alfred", "batmanif", "bat0")
 		uci:save("alfred")
@@ -65,10 +65,10 @@ function batadv.setup_interface(ifname, args)
 	local nameSuffix = args[4] or "_batadv"
 	local mtu = 1532
 
-	--! Unless a specific integer is passed, parse network_id (%N1) template
-	--! and use that number to get a vlanId between 29 and 284 for batadv
-	--! (to avoid overlapping with other protocols,
-	--! complex definition is for keeping retrocompatibility)
+	-- Unless a specific integer is passed, parse network_id (%N1) template
+	-- and use that number to get a vlanId between 29 and 284 for batadv
+	-- (to avoid overlapping with other protocols,
+	-- complex definition is for keeping retrocompatibility)
 	if not tonumber(vlanId) then
 		vlanId = 29 + (utils.applyNetTemplate10(vlanId) - 13) % 256
 	end
@@ -80,16 +80,16 @@ function batadv.setup_interface(ifname, args)
 	uci:set("network", owrtInterfaceName, "master", "bat0")
 
 	if ifname:match("^eth") then
-		--! TODO: Use DSA to check if ethernet device is capable of bigger MTU
-		--! reducing it
+		-- TODO: Use DSA to check if ethernet device is capable of bigger MTU
+		-- reducing it
 		mtu = network.MTU_ETH_WITH_VLAN
 	end
 
-	--! Avoid dmesg flooding caused by BLA with messages like "br-lan:
-	--! received packet on bat0 with own address as source address".
-	--! Tweak MAC address for each of the interfaces used by Batman-adv
-	--! 00 + Locally administered unicast .. 2 bytes from interface name
-	--! .. 3 bytes from main interface
+	-- Avoid dmesg flooding caused by BLA with messages like "br-lan:
+	-- received packet on bat0 with own address as source address".
+	-- Tweak MAC address for each of the interfaces used by Batman-adv
+	-- 00 + Locally administered unicast .. 2 bytes from interface name
+	-- .. 3 bytes from main interface
 	local id = utils.get_id(ifname)
 	local vMacaddr = network.primary_mac()
 	vMacaddr[1] = "02"
@@ -128,9 +128,9 @@ function batadv.runOnDevice(linuxDev, args)
 	ubus:call("network", "add_dynamic", ifaceConf)
 	ubus:call("network.interface." .. ifName, "up", {})
 
-	--! TODO: as of today ubus silently fails to properly setting up a linux network
-	--! device for batman ADV usage dinamycally work around it by using
-	--! shell commands instead
+	-- TODO: as of today ubus silently fails to properly setting up a linux network
+	-- device for batman ADV usage dinamycally work around it by using
+	-- shell commands instead
 	network.createStatic(devName)
 	utils.unsafe_shell("batctl if add " .. devName)
 end

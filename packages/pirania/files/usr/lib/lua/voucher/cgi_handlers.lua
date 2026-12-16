@@ -1,3 +1,5 @@
+#!/usr/bin/lua
+
 local vouchera = require("voucher.vouchera")
 local utils = require("voucher.utils")
 
@@ -10,7 +12,7 @@ local TESTING_URL_AUTHENTICATED = "/authenticated"
 function handlers.preactivate_voucher()
 	local uci_cursor = require("uci").cursor()
 
-	--! using defaults for testing as uci environment is not available
+	-- using defaults for testing as uci environment is not available
 	local url_authenticated = uci_cursor:get("pirania", "base_config", "url_authenticated") or TESTING_URL_AUTHENTICATED
 	local url_fail = uci_cursor:get("pirania", "base_config", "url_fail") or TESTING_URL_FAIL
 	local url_info = uci_cursor:get("pirania", "base_config", "url_info") or TESTING_URL_INFO
@@ -28,7 +30,7 @@ function handlers.preactivate_voucher()
 		local params = utils.urldecode_params(os.getenv("QUERY_STRING"))
 		local code = params["voucher"]
 		local prevUrl = params["prev"]
-		--! if client does not have javascript then activate right away without going to the INFO portal
+		-- if client does not have javascript then activate right away without going to the INFO portal
 		if params["nojs"] == "true" then
 			if vouchera.activate(code, client_data.mac) then
 				url = url_authenticated
@@ -37,8 +39,8 @@ function handlers.preactivate_voucher()
 			end
 		else
 			local setParams = prevUrl and "?voucher=" .. code .. "&prev=" .. prevUrl or "?voucher=" .. code
-			--! redirect to the INFO portal for some seconds with the url params already set to activate
-			--! the voucher after this time
+			-- redirect to the INFO portal for some seconds with the url params already set to activate
+			-- the voucher after this time
 			if vouchera.is_activable(code) then
 				url = url_info .. setParams
 			else

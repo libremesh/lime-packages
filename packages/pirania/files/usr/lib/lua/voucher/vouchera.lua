@@ -1,4 +1,4 @@
-#!/bin/lua
+#!/usr/bin/lua
 
 local store = require("voucher.store")
 local config = require("voucher.config")
@@ -10,14 +10,14 @@ local vouchera = {}
 vouchera.ID_SIZE = 6
 vouchera.CODE_SIZE = 6
 
---! Simplify the comparison of vouchers using a metatable for the == operator
+-- Simplify the comparison of vouchers using a metatable for the == operator
 local voucher_metatable = {
 	__eq = function(self, value)
 		return self.tostring() == value.tostring()
 	end,
 }
 
---! obj attrs id, name, code, mac, duration_m, mod_counter, creation_date, activation_date
+-- obj attrs id, name, code, mac, duration_m, mod_counter, creation_date, activation_date
 local function voucher_init(obj)
 	local voucher = {}
 
@@ -48,7 +48,7 @@ local function voucher_init(obj)
 	if not (type(obj.duration_m) == "nil" or type(obj.duration_m) == "number") then
 		return nil, "invalid duration_m type"
 	end
-	--! use nil to create a permanent voucher
+	-- use nil to create a permanent voucher
 	voucher.duration_m = obj.duration_m
 
 	if not obj.creation_date then
@@ -70,13 +70,13 @@ local function voucher_init(obj)
 
 	voucher.mod_counter = obj.mod_counter or 1
 
-	--! Unrestricted voucher flag (bypasses Tranca Redes restrictions)
+	-- Unrestricted voucher flag (bypasses Tranca Redes restrictions)
 	if not (type(obj.unrestricted) == "nil" or type(obj.unrestricted) == "boolean") then
 		return nil, "invalid unrestricted type"
 	end
 	voucher.unrestricted = obj.unrestricted or false
 
-	--! tostring must reflect all the state of a voucher (so vouchers can be compared reliably using tostring)
+	-- tostring must reflect all the state of a voucher (so vouchers can be compared reliably using tostring)
 	voucher.tostring = function()
 		local v = voucher
 		local creation = os.date("%c", v.creation_date)
@@ -158,7 +158,7 @@ function vouchera.init(cfg)
 	vouchera.PRUNE_OLDER_THAN_S = tonumber(config.prune_expired_for_days or "30") * 60 * 60 * 24
 	vouchera.vouchers = store.load_db(config.db_path, voucher_init)
 
-	--! Automatic voucher pruning
+	-- Automatic voucher pruning
 	for _, voucher in pairs(vouchera.vouchers) do
 		if vouchera.should_be_pruned(voucher) then
 			vouchera.remove_locally(voucher.id)
@@ -213,7 +213,7 @@ function vouchera.create(basename, qty, duration_m, activation_deadline, unrestr
 	return vouchers
 end
 
---! Remove a voucher from the local db. This won't trigger a remove in the shared db.
+-- Remove a voucher from the local db. This won't trigger a remove in the shared db.
 function vouchera.remove_locally(id)
 	if vouchera.vouchers[id] ~= nil then
 		if store.remove_voucher(config.db_path, vouchera.vouchers[id]) then
@@ -236,11 +236,11 @@ local function modify_voucher_with_func(id, func)
 	return voucher
 end
 
---! Remove a voucher from the shared db.
---! This will eventualy prune the voucher in all the dbs after PRUNE_OLDER_THAN_S seconds.
---! It is important to maintain the "removed" (invalidated) voucher in the shared db for some time
---! so that all nodes (even nodes that are offline when this is executed) have time to update locally
---! and eventualy prune the voucher.
+-- Remove a voucher from the shared db.
+-- This will eventualy prune the voucher in all the dbs after PRUNE_OLDER_THAN_S seconds.
+-- It is important to maintain the "removed" (invalidated) voucher in the shared db for some time
+-- so that all nodes (even nodes that are offline when this is executed) have time to update locally
+-- and eventualy prune the voucher.
 function vouchera.invalidate(id)
 	local voucher = vouchera.vouchers[id]
 	local is_active = voucher ~= nil and voucher.is_active()
@@ -255,7 +255,7 @@ function vouchera.invalidate(id)
 	return voucher
 end
 
---! Activate a voucher returning true or false depending on the status of the operation.
+-- Activate a voucher returning true or false depending on the status of the operation.
 function vouchera.activate(code, mac)
 	local voucher = vouchera.is_activable(code)
 	if voucher then
@@ -277,13 +277,13 @@ function vouchera.deactivate(id)
 	return modify_voucher_with_func(id, _update)
 end
 
---! updates the database with the new voucher information
+-- updates the database with the new voucher information
 function vouchera.update_with(voucher)
 	vouchera.vouchers[voucher.id] = voucher
 	return store.add_voucher(config.db_path, voucher, voucher_init)
 end
 
---! Return true if there is an activated voucher that grants a access to the specified MAC
+-- Return true if there is an activated voucher that grants a access to the specified MAC
 function vouchera.is_mac_authorized(mac)
 	if mac ~= nil then
 		for _, v in pairs(vouchera.vouchers) do
@@ -295,7 +295,7 @@ function vouchera.is_mac_authorized(mac)
 	return false
 end
 
---! Check if a code would be good to be activated but without activating it right away.
+-- Check if a code would be good to be activated but without activating it right away.
 function vouchera.is_activable(code)
 	for _, v in pairs(vouchera.vouchers) do
 		if v.code == code then
@@ -367,8 +367,8 @@ function vouchera.get_authorized_macs()
 	return auth_macs
 end
 
---! Returns MACs with active vouchers that have unrestricted flag set
---! These MACs bypass Tranca Redes restrictions
+-- Returns MACs with active vouchers that have unrestricted flag set
+-- These MACs bypass Tranca Redes restrictions
 function vouchera.get_unrestricted_macs()
 	local unrestricted_macs = {}
 	for _, voucher in pairs(vouchera.vouchers) do

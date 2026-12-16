@@ -1,7 +1,6 @@
 #!/usr/bin/env lua
---! SPDX-License-Identifier: AGPL-3.0-only
---!
---! Copyright (C) 2013-2020 LibreMesh.org
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- Copyright (C) 2013-2020 LibreMesh.org
 
 local ubus = require "ubus"
 local json = require 'luci.jsonc'

@@ -24,7 +24,7 @@ batmanNonMeshCandidateAddresses="$(
 	for iface in /sys/class/net/*/upper_bat?; do
 		echo "${iface}" | grep -E "mesh|adhoc" >/dev/null && continue
 
-		#[Doc] ping6 from busybox doesn't support float intervals iputils-ping does
+		# ping6 from busybox doesn't support float intervals iputils-ping does
 		ping -i 0.1 -c 2 "ff02::1%${iface}" 2>/dev/null |
 			awk '{if ($3 == "from") print substr($4, 1, length($4)-1)'"\"%${iface}\""'}'
 	done | sort -u -r
@@ -62,13 +62,13 @@ for ownAddr in $(ip -6 address show | awk '{if ($1 == "inet6") print $2}' | awk 
 	candidateAddresses="$(echo "$candidateAddresses" | grep -v "^$ownAddr%.*$")"
 done
 
-#[Doc] Deduplicate addresses visible from muliple interfaces
+# Deduplicate addresses visible from muliple interfaces
 for cAddr in $candidateAddresses; do
 	cIp="$(echo "$cAddr" | awk -F% '{print $1}')"
 	cIface="$(echo "$cAddr" | awk -F% '{print $2}')"
 
-	#[Doc] Use ${cIp}%${cIface} instead of $cAddr to avoid duplicate interface with
-	#[Doc] newer iputils-ping
+	# Use ${cIp}%${cIface} instead of $cAddr to avoid duplicate interface with
+	# newer iputils-ping
 	candidateAddresses="${cIp}%${cIface}
 $(echo "$candidateAddresses" | grep -v "$cIp")"
 

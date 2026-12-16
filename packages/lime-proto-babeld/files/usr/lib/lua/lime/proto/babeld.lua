@@ -1,7 +1,6 @@
 #!/usr/bin/lua
---! SPDX-License-Identifier: AGPL-3.0-or-later
---!
---! Copyright (C) 2018 Gioacchino Mazzurco <gio@altermundi.net>
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+-- Copyright (C) 2018 Gioacchino Mazzurco <gio@altermundi.net>
 
 local network = require("lime.network")
 local config = require("lime.config")
@@ -66,13 +65,13 @@ function babeld.configure(args)
 	uci:set("babeld", "default4", "le", "0")
 	uci:set("babeld", "default4", "action", "allow")
 
-	--! Avoid redistributing extra local addesses
+	-- Avoid redistributing extra local addesses
 	uci:set("babeld", "localdeny", "filter")
 	uci:set("babeld", "localdeny", "type", "redistribute")
 	uci:set("babeld", "localdeny", "local", "true")
 	uci:set("babeld", "localdeny", "action", "deny")
 
-	--! Avoid redistributing enything else
+	-- Avoid redistributing enything else
 	uci:set("babeld", "denyany", "filter")
 	uci:set("babeld", "denyany", "type", "redistribute")
 	uci:set("babeld", "denyany", "action", "deny")
@@ -110,9 +109,9 @@ function babeld.setup_interface(ifname, args)
 
 	uci:set("babeld", owrtInterfaceName, "interface")
 	uci:set("babeld", owrtInterfaceName, "ifname", linuxVlanIfName)
-	--! It is quite common to have dummy radio device attached via ethernet so
-	--! disable wired optimization always as it would consider the link down at
-	--! first packet lost
+	-- It is quite common to have dummy radio device attached via ethernet so
+	-- disable wired optimization always as it would consider the link down at
+	-- first packet lost
 	uci:set("babeld", owrtInterfaceName, "type", "wireless")
 
 	uci:save("babeld")

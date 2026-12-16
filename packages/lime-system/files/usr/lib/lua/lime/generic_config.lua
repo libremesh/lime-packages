@@ -13,7 +13,7 @@ gen_cfg.RUN_ASSET_AT_FIRSTBOOT = "ATFIRSTBOOT"
 gen_cfg.RUN_ASSET_AT_CONFIG = "ATCONFIG"
 
 function gen_cfg.clean()
-	--! nothing to clean, but needs to be declared to comply with the API
+	-- nothing to clean, but needs to be declared to comply with the API
 end
 
 function gen_cfg.configure()
@@ -26,12 +26,12 @@ function gen_cfg.configure()
 	gen_cfg.do_run_assets(gen_cfg.RUN_ASSET_AT_CONFIG)
 end
 
---! Generic UCI configuration from libremesh. Eg usage:
---!   config generic_uci_config libremap
---!     list uci_set "libremap.settings=libremap"
---!     list uci_set "libremap.settings.community=our.libre.org"
---!     list uci_set "libremap.settings.community_lat=-200.123"
---!     list uci_set "libremap.settings.community_lon=500.9"
+-- Generic UCI configuration from libremesh. Eg usage:
+--   config generic_uci_config libremap
+--     list uci_set "libremap.settings=libremap"
+--     list uci_set "libremap.settings.community=our.libre.org"
+--     list uci_set "libremap.settings.community_lat=-200.123"
+--     list uci_set "libremap.settings.community_lon=500.9"
 function gen_cfg.do_generic_uci_configs()
 	local uci = config.get_uci_cursor()
 	local ok = true
@@ -62,14 +62,12 @@ function gen_cfg.get_asset(assetArg)
 	end
 end
 
---! copy_asset copy an file from the assets directory into a specified path.
---! The node asset directories are /etc/lime-assets/node and /etc/lime-assets/community.
---! The community directory should contain the same files in all the community nodes.
---!
---! config copy_asset collectd
---!    option asset 'community/collectd.conf' # or 'node/collectd.conf' or 'community/mynode_collectd.conf'
---!    option dst '/etc/collectd.conf'
---!
+-- copy_asset copy an file from the assets directory into a specified path.
+-- The node asset directories are /etc/lime-assets/node and /etc/lime-assets/community.
+-- The community directory should contain the same files in all the community nodes.
+-- config copy_asset collectd
+--    option asset 'community/collectd.conf' # or 'node/collectd.conf' or 'community/mynode_collectd.conf'
+--    option dst '/etc/collectd.conf'
 
 function gen_cfg.do_copy_assets()
 	local ok = true
@@ -97,12 +95,10 @@ function gen_cfg.do_copy_assets()
 	return ok
 end
 
---! Executes a file from the assets directory scheme explained in copy_asset.
---!
---! config run_asset dropbear
---!     option asset 'community/dropbear.sh'
---!     option when 'ATFIRSTBOOT' # ATFIRSTBOOT, ATCONFIG
---!
+-- Executes a file from the assets directory scheme explained in copy_asset.
+-- config run_asset dropbear
+--     option asset 'community/dropbear.sh'
+--     option when 'ATFIRSTBOOT' # ATFIRSTBOOT, ATCONFIG
 function gen_cfg.do_run_assets(when)
 	local ok = true
 	utils.log("Running assets on " .. when .. " :")

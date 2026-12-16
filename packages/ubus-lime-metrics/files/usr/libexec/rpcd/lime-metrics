@@ -1,9 +1,8 @@
 #!/usr/bin/env lua
---! SPDX-License-Identifier: AGPL-3.0-only
---!
---! Copyright (C) 2013-2017 LibreMesh.org
---! Copyright 2017 Marcos Gutierrez <gmarcos@altermindi.net>
---! Copyright 2017 Nicolas Echaniz <nicoechaniz@altermundi.net>
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- Copyright (C) 2013-2017 LibreMesh.org
+-- Copyright 2017 Marcos Gutierrez <gmarcos@altermindi.net>
+-- Copyright 2017 Nicolas Echaniz <nicoechaniz@altermundi.net>
 
 local ubus = require "ubus"
 local utils = require('lime.utils')
