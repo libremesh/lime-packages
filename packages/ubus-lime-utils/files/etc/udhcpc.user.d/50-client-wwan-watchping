@@ -1,3 +1,5 @@
+#!/bin/sh
+
 setup_hotspot_watchping() {
     ifname="client-wwan"
     # check if interface exists before running the ip command on it
