@@ -43,7 +43,7 @@ end
 
 function store.add_voucher(db_path, voucher, voucher_init)
 	local fname = db_path .. "/" .. voucher.id .. ".json"
-	--! check if it already exists and if it is equal do not rewrite it
+	-- check if it already exists and if it is equal do not rewrite it
 	local f = io.open(fname, "r")
 	if f ~= nil then
 		local json_obj = json.parse(f:read("*all"))

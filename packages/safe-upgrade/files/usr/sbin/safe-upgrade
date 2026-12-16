@@ -1,6 +1,6 @@
 #!/usr/bin/lua
---! SPDX-License-Identifier: GPL-3.0-or-later
---! Copyright (C) 2019-2020 Santiago Piccinini <spiccinini@altermundi.net>
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- Copyright (C) 2019-2020 Santiago Piccinini <spiccinini@altermundi.net>
 
 local io = require "io"
 local json = require "luci.jsonc"
@@ -9,16 +9,16 @@ local utils = require "lime.utils"
 local su = {}
 
 su.version = '1.0'
---! local firmware_size_bytes = 7936*1024
---! Keep the fw addresses as strings beacause of https://gitlab.com/librerouter/librerouteros/-/issues/61
+-- local firmware_size_bytes = 7936*1024
+-- Keep the fw addresses as strings beacause of https://gitlab.com/librerouter/librerouteros/-/issues/61
 local fw1_addr = '0x9f050000'
---! fw1_addr + firmware_size_bytes
+-- fw1_addr + firmware_size_bytes
 local fw2_addr = '0x9f810000'
 
 su._supported_devices = {'librerouter-v1'}
 su._mtd_partitions_desc = '/proc/mtd'
 
---! safe upgrade script, generated with bootscript.py, DO NOT edit here!
+-- safe upgrade script, generated with bootscript.py, DO NOT edit here!
 local bootcmd = 'run preboot; boot_part=${stable_part}; '..
     'if test ${testing_part} -ne 0; then '..
         'echo Testing part ${testing_part}; boot_part=${testing_part}; set testing_part 0; saveenv; '..
@@ -83,7 +83,7 @@ function su.get_uboot_env(key)
     local value = utils.unsafe_shell("fw_printenv -n " .. key .. " 2>&1")
 
     if value:find('## Error:') == nil then
-        --! remove EOL
+        -- remove EOL
         value = value:sub(1, -2)
         return value
     else
@@ -190,8 +190,8 @@ function su.is_firmware_valid(metadata)
         if fw_devices ~= nil then
             for _, fw_device in pairs(fw_devices) do
                 for _, supported_device in pairs(su.get_supported_devices()) do
-                    --! Check that the firmware is supported by safe upgrade
-                    --! and that the current board is among the firmware devices
+                    -- Check that the firmware is supported by safe upgrade
+                    -- and that the current board is among the firmware devices
                     if string.find(fw_device, utils.literalize(supported_device)) and
                        string.find(fw_device, utils.literalize(current_device)) then
                         return true
@@ -234,7 +234,7 @@ function su.preserve_files_to_new_partition(args)
             end
         end
         if files ~= '' then
-            --! using an intermediate tar file for simplicity
+            -- using an intermediate tar file for simplicity
             os.execute("tar cf /tmp/_safe_upgrade_intermadiate.tar " .. files .. " 2> /dev/null")
             os.execute("tar xf /tmp/_safe_upgrade_intermadiate.tar -C /tmp/_to_sysupgradetgz/")
         end
@@ -248,7 +248,7 @@ function su.preserve_files_to_new_partition(args)
     local file_list = {}
     local out = io.popen("tar tfz /tmp/sysupgrade.tgz")
     for line in out:lines() do
-        --! skip directories
+        -- skip directories
         if not utils.stringEnds(line, '/') then
             table.insert(file_list, line)
             utils.log('\t' .. line)
@@ -280,13 +280,13 @@ local function bootstrap(args)
     set_uboot_env('fw1_addr', fw1_addr)
     set_uboot_env('fw2_addr', fw2_addr)
 
-    --! configure cmdline using the current cmdline config to not force
-    --! us to know here the correct cmdline bootargs of the running kernel
+    -- configure cmdline using the current cmdline config to not force
+    -- us to know here the correct cmdline bootargs of the running kernel
     local boot_1 = 'set bootargs ' .. get_current_cmdline() .. '; echo booting part 1; bootm ${fw_addr};'
     set_uboot_env('boot_1', boot_1)
     set_uboot_env('su_version', su.version)
 
-    --! installing the script. Everything must be installed before this!
+    -- installing the script. Everything must be installed before this!
     set_uboot_env('bootcmd', bootcmd)
     print('succesfully bootstraped safe-upgrade')
 end
@@ -321,20 +321,20 @@ local function upgrade(args)
 
     su.preserve_files_to_new_partition(args)
 
-    --! Stop watchcat to prevent periodic_reboot
+    -- Stop watchcat to prevent periodic_reboot
     os.execute("/etc/init.d/watchcat stop")
 
     print(string.format("erasing partition %d", partitions.other))
     os.execute(string.format("mtd erase fw%d", partitions.other))
 
-    --! It is important that the mtd -j option to preserve a file is used
-    --! with the file /tmp/sysupgrade.tgz because there are hooks in place
-    --! to unpack this tar and install the files at boot
+    -- It is important that the mtd -j option to preserve a file is used
+    -- with the file /tmp/sysupgrade.tgz because there are hooks in place
+    -- to unpack this tar and install the files at boot
     print(string.format("writing partition %d", partitions.other))
     os.execute(string.format("mtd -j /tmp/sysupgrade.tgz write '%s' fw%d",
                              args.firmware, partitions.other))
 
-    --! TODO: load bootargs from acompaning image, here is hardcoded!!
+    -- TODO: load bootargs from acompaning image, here is hardcoded!!
     local fw_mtd_str
     if partitions.other == 2 then
         fw_mtd_str = '7936k(fw1),7936k(firmware)'
@@ -437,12 +437,12 @@ local function parse_args()
     return args
 end
 
---! detect if this module is run as a library or as a script
+-- detect if this module is run as a library or as a script
 if pcall(debug.getlocal, 4, 1) then
-    --! Library mode
+    -- Library mode
     return su
 else
-    --! Main script mode
+    -- Main script mode
 
     local args = parse_args()
     assert_fw_env_configured()
@@ -478,7 +478,7 @@ else
         assert_su_installed()
         print('safe-upgrade version: ' .. get_su_version())
         local partitions = su.get_partitions()
-        --! TODO show labels of partitions (maybe store them when flashing from a metadata file)
+        -- TODO show labels of partitions (maybe store them when flashing from a metadata file)
         print(string.format('current partition: %d', partitions.current))
         print(string.format('stable partition: %d', partitions.stable))
         print(string.format('testing partition: %d', partitions.testing))

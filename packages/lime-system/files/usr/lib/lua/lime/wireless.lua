@@ -105,9 +105,9 @@ function wireless.getRadioBand(radioName)
 		return "5ghz"
 	end
 	if wireless.is6Ghz(radioName) then
-		--! currently untested and reserved for indoor use
-		--! let's default to 5ghz for now
-		--! TODO: test 6g band and decide a path forward with
+		-- currently untested and reserved for indoor use
+		-- let's default to 5ghz for now
+		-- TODO: test 6g band and decide a path forward with
 		local uci = config.get_uci_cursor()
 		uci:set("wireless", radioName, "band", "5g")
 		return "5ghz"
@@ -133,16 +133,16 @@ function wireless.mesh_ifaces()
 			table.insert(ifaces, entry.ifname)
 		end
 	end)
-	--! add apup interfaces
-	--! this are not listed in uci
+	-- add apup interfaces
+	-- this are not listed in uci
 	local shell_output = utils.unsafe_shell("ls /sys/class/net/ -R")
 	if shell_output ~= nil then
 		for line in shell_output:gmatch("[^\n]+") do
-			--! Check if the line contains the pattern 'wlanX-peerY'
+			-- Check if the line contains the pattern 'wlanX-peerY'
 			local apup = require("lime.mode.apup")
 			local iface = line:match("wlan(%d+)-" .. apup.PEER_SUFFIX() .. "(%d+)$")
 			if iface then
-				--! Add the matched interface to the table
+				-- Add the matched interface to the table
 				table.insert(ifaces, line)
 			end
 		end
@@ -168,13 +168,13 @@ function wireless.calcIfname(radioName, mode, nameSuffix)
 end
 
 function wireless.createBaseWirelessIface(radio, mode, nameSuffix, extras)
-	--! checks("table", "string", "?string", "?table")
-	--! checks(...) come from http://lua-users.org/wiki/LuaTypeChecking -> https://github.com/fab13n/checks
+	-- checks("table", "string", "?string", "?table")
+	-- checks(...) come from http://lua-users.org/wiki/LuaTypeChecking -> https://github.com/fab13n/checks
 	nameSuffix = nameSuffix or ""
 	local radioName = radio[".name"]
 	local ifname = wireless.calcIfname(radioName, mode, nameSuffix)
-	--! sanitize generated ifname for constructing uci section name
-	--! because only alphanumeric and underscores are allowed
+	-- sanitize generated ifname for constructing uci section name
+	-- because only alphanumeric and underscores are allowed
 	local wirelessInterfaceName = wireless.limeIfNamePrefix .. ifname:gsub("[^%w_]", "_") .. "_" .. radioName
 	local networkInterfaceName = network.limeIfNamePrefix .. ifname:gsub("[^%w_]", "_")
 
@@ -221,10 +221,10 @@ function wireless.configure()
 		options = utils.tableMelt(options, bandOptions)
 		options = utils.tableMelt(options, radioOptions)
 
-		--! If manual mode is used toghether with other modes it results in an
-		--! unpredictable behaviour
+		-- If manual mode is used toghether with other modes it results in an
+		-- unpredictable behaviour
 		if options["modes"][1] ~= "manual" then
-			--! fallback to "auto" in client mode
+			-- fallback to "auto" in client mode
 			local channel
 			if options["modes"][1] ~= "client" then
 				channel = options["channel"]
@@ -258,7 +258,7 @@ function wireless.configure()
 				local args = {}
 				local mode = require("lime.mode." .. modeName)
 
-				--! gather mode specific configs (eg ieee80211s_mcast_rate_5ghz)
+				-- gather mode specific configs (eg ieee80211s_mcast_rate_5ghz)
 				for key, value in pairs(options) do
 					local keyPrefix = utils.split(key, "_")[1]
 					local isGoodOption = (
@@ -359,17 +359,17 @@ function wireless.set_band_config(band, cfg)
 	utils.unsafe_shell("lime-config")
 end
 
---! Check if the driver supports dynack.
---! At firstboot run 'iw phyX set distance auto'. Rely on the iw error i.e. 'command failed: Not supported (-95)'
---! and save the result in lime-autogen i.e. lime-autogen.radio0.dynack=0
---! Re run on the same phy when the macaddress has changed i.e. in case of plugging a different usb wireless adapter
+-- Check if the driver supports dynack.
+-- At firstboot run 'iw phyX set distance auto'. Rely on the iw error i.e. 'command failed: Not supported (-95)'
+-- and save the result in lime-autogen i.e. lime-autogen.radio0.dynack=0
+-- Re run on the same phy when the macaddress has changed i.e. in case of plugging a different usb wireless adapter
 function wireless.is_distance_auto_available(radioName)
 	local phy = "phy" .. utils.indexFromName(radioName)
 	local phy_mac = utils.unsafe_shell("cat /sys/class/ieee80211/" .. phy .. "/macaddress 2>/dev/null"):gsub("\n", "")
 	local uci = config.get_uci_cursor()
 
 	uci:set(config.UCI_AUTOGEN_NAME, radioName, "wifi")
-	--! mac unchanged
+	-- mac unchanged
 	if phy_mac == uci:get(config.UCI_AUTOGEN_NAME, radioName, "phy_macaddr") then
 		if uci:get(config.UCI_AUTOGEN_NAME, radioName, "dynack") ~= nil then
 			return uci:get(config.UCI_AUTOGEN_NAME, radioName, "dynack")
@@ -384,10 +384,10 @@ function wireless.is_distance_auto_available(radioName)
 	return iw_cmd
 end
 
---! If distance 'auto' is requested for a driver that does not support it,
---! use the lime-defaults value as safer option than allowing to set "auto"
---! which could lead to the minimum being applied at next reboot
---! potentially compromising long distance wireless links.
+-- If distance 'auto' is requested for a driver that does not support it,
+-- use the lime-defaults value as safer option than allowing to set "auto"
+-- which could lead to the minimum being applied at next reboot
+-- potentially compromising long distance wireless links.
 function wireless.apply_distance_auto_fallback(radioName, options)
 	if options["distance"] ~= "auto" then
 		return options["distance"]
@@ -407,14 +407,14 @@ function wireless.apply_distance_auto_fallback(radioName, options)
 end
 
 function wireless.get_distance(radioName, options)
-	--! distance auto requested or enforced
+	-- distance auto requested or enforced
 	if options["distance"] == "auto" or options["distance_use_auto_if_available"] == "true" then
 		if wireless.is_distance_auto_available(radioName) == "1" then
 			return "auto"
 		else
 			return wireless.apply_distance_auto_fallback(radioName, options)
 		end
-	--! distance set
+	-- distance set
 	else
 		return options["distance"]
 	end

@@ -1,7 +1,7 @@
 #!/usr/bin/lua
---! SPDX-License-Identifier: AGPL-3.0-or-later
---! LibreMesh
---! Copyright (C) 2020 Gui iribarren <gui@altermundi.net>
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+-- LibreMesh
+-- Copyright (C) 2020 Gui iribarren <gui@altermundi.net>
 
 local JSON = require("luci.jsonc")
 local uci = require("uci"):cursor()
@@ -19,5 +19,5 @@ if anygwIPv6 then anygwIPv6 = anygwIPv6:gsub("/.*$", "") end
 local domains = {}
 domains[localDomain] = anygwIPv6
 
---! JSON.stringify(domains) will output for example {"cloud1.mesh":"fd0d:fe46:8ce8::ab:cd00"}
+-- JSON.stringify(domains) will output for example {"cloud1.mesh":"fd0d:fe46:8ce8::ab:cd00"}
 io.popen("shared-state insert dnsmasq-servers", "w"):write(JSON.stringify(domains))

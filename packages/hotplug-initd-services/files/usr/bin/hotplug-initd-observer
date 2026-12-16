@@ -1,5 +1,5 @@
 #!/usr/bin/lua
---! Copyright (C) 2019  Gioacchino Mazzurco <gio@altermundi.net>
+-- Copyright (C) 2019  Gioacchino Mazzurco <gio@altermundi.net>
 
 local fs = require("nixio.fs")
 local ubus = require("ubus")

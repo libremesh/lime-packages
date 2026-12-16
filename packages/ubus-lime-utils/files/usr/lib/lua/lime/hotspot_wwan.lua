@@ -1,7 +1,7 @@
 #!/usr/bin/env lua
---! SPDX-License-Identifier: AGPL-3.0-only
---! Copyright (C) 2021 LibreMesh.org
---! Copyright 2021 Santiago Piccinini <spiccinini@altermindi.net>
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- Copyright (C) 2021 LibreMesh.org
+-- Copyright 2021 Santiago Piccinini <spiccinini@altermindi.net>
 
 local utils = require("lime.utils")
 local config = require("lime.config")
@@ -10,7 +10,7 @@ local wireless = require("lime.wireless")
 
 local pkg = {}
 
---! checkout ap_match_encryption for supported encryptions
+-- checkout ap_match_encryption for supported encryptions
 pkg.DEFAULT_ENCRYPTION = "psk2"
 pkg.DEFAULT_SSID = "internet"
 pkg.DEFAULT_PASSWORD = "internet"
@@ -23,7 +23,7 @@ function pkg._apply_change()
 	utils.execute_daemonized("lime-config && wifi reload")
 end
 
---! Create a client connection to a wifi hotspot
+-- Create a client connection to a wifi hotspot
 function pkg.enable(ssidArg, passwordArg, encryptionArg, radioArg)
 	local uci = config.get_uci_cursor()
 	local encryption = encryptionArg or pkg.DEFAULT_ENCRYPTION
@@ -82,8 +82,8 @@ function pkg._is_safe(ssid, encryption, radio)
 end
 
 function pkg.safe_enable(ssidArg, password, encryptionArg, radioArg)
-	--! Enables the hotpost client only if the hotpost is already available
-	--! in order to avoid clients from ap interfaces to be kicked out.
+	-- Enables the hotpost client only if the hotpost is already available
+	-- in order to avoid clients from ap interfaces to be kicked out.
 	local encryption = encryptionArg or pkg.DEFAULT_ENCRYPTION
 	local ssid = ssidArg or pkg.DEFAULT_SSID
 	local radio = radioArg or pkg.DEFAULT_RADIO

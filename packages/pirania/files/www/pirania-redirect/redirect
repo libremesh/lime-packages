@@ -4,9 +4,9 @@ local utils = require('voucher.utils')
 local portal = require('portal.portal')
 local config = require('lime.config')
 
---! uhttpd-mod-lua runs this file and then looks up the GLOBAL handle_request.
---! A local function (or a returned table) is invisible to it: uhttpd exits with
---! "provides no handle_request() callback" and procd gives up after 5 retries.
+-- uhttpd-mod-lua runs this file and then looks up the GLOBAL handle_request.
+-- A local function (or a returned table) is invisible to it: uhttpd exits with
+-- "provides no handle_request() callback" and procd gives up after 5 retries.
 function handle_request (env)
   local uci_cursor = config.get_uci_cursor()
   local method = 'http://'
@@ -23,7 +23,7 @@ function handle_request (env)
 
   uhttpd.send("Status: 302 \r\n")
   uhttpd.send("Location: " .. redirect_url .. "\r\n")
-  uhttpd.send("\r\n") --! indicate uhttpd to send the response
+  uhttpd.send("\r\n") -- indicate uhttpd to send the response
 end
 
 return handle_request

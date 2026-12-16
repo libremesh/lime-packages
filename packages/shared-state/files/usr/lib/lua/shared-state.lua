@@ -1,8 +1,8 @@
 #!/usr/bin/lua
---! SPDX-License-Identifier: AGPL-3.0-only
---! Copyright (C) 2019  Gioacchino Mazzurco <gio@altermundi.net>
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- Copyright (C) 2019  Gioacchino Mazzurco <gio@altermundi.net>
 
---! Minimalistic CRDT-like shared state structure suitable for mesh networks
+-- Minimalistic CRDT-like shared state structure suitable for mesh networks
 
 local fs = require("nixio.fs")
 local JSON = require("luci.jsonc")
@@ -139,7 +139,7 @@ function SharedStateBase:sync(urls)
 	self:unlock()
 	self:_sync(urls)
 	self:lock()
-	--! Take in account changes happened during sync
+	-- Take in account changes happened during sync
 	self:load(true)
 	self:save()
 	self:unlock()
@@ -172,17 +172,17 @@ local function createSharedStateBase(dataType, loggerArg, dataFile)
 	local newInstance = {
 		dataType = dataType,
 		log = logger,
-		--! Map<Key, {bleachTTL, author, data}>
-		--!   bleachTTL is the count of how much bleaching should occur before the
-		--!     entry expires
-		--!   author is the name of the host who generated that entry
-		--!   data is the value of the entry
+		-- Map<Key, {bleachTTL, author, data}>
+		--   bleachTTL is the count of how much bleaching should occur before the
+		--     entry expires
+		--   author is the name of the host who generated that entry
+		--   data is the value of the entry
 		storage = {},
-		--! true if self_storage has changed after loading
+		-- true if self_storage has changed after loading
 		changed = false,
-		--! File descriptor of the persistent file storage
+		-- File descriptor of the persistent file storage
 		storageFD = nil,
-		--! true when persistent storage file is locked by this instance
+		-- true when persistent storage file is locked by this instance
 		locked = false,
 		dataFile = dataFile,
 		hooksDir = "/etc/shared-state/hooks/" .. dataType .. "/",
@@ -220,7 +220,7 @@ function SharedState:bleach()
 	local shouldNotify = self:_bleach()
 	self:save()
 	self:unlock()
-	--! Avoid hooks being called if data hasn't substantially changed
+	-- Avoid hooks being called if data hasn't substantially changed
 	if shouldNotify then
 		self:notifyHooks()
 	end
@@ -304,7 +304,7 @@ function SharedStateMultiWriter.new(dataType, logger)
 end
 
 function SharedStateMultiWriter:_merge(stateSliceArg)
-	--! Make merge based on an incremental counter (changes) and a random number (fortune)
+	-- Make merge based on an incremental counter (changes) and a random number (fortune)
 	local stateSlice = stateSliceArg or {}
 	for key, rv in pairs(stateSlice) do
 		local lv = self.storage[key]

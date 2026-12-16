@@ -1,7 +1,7 @@
 #!/usr/bin/lua
---! SPDX-License-Identifier: AGPL-3.0-or-later
---! LibreMesh
---! Copyright (C) 2020 Gui iribarren <gui@altermundi.net>
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+-- LibreMesh
+-- Copyright (C) 2020 Gui iribarren <gui@altermundi.net>
 
 local JSON = require("luci.jsonc")
 local uci = require("uci"):cursor()
@@ -17,7 +17,7 @@ local localHostname = io.input("/proc/sys/kernel/hostname"):read("*line")
 
 local content = {}
 
---! example key="cloud1.mesh", example value.data="fd0d:fe46:8ce8::ab:cd00"
+-- example key="cloud1.mesh", example value.data="fd0d:fe46:8ce8::ab:cd00"
 for key,value in pairs(
  JSON.parse(io.stdin:read("*all")) ) do
  if value.data and value.author ~= localHostname and key ~= localDomain then

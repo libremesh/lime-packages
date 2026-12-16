@@ -8,9 +8,9 @@ local utils = require("lime.utils")
 
 lan.configured = false
 
---! Find a device section in network with
---! option name 'br-lan'
---! option type 'bridge'
+-- Find a device section in network with
+-- option name 'br-lan'
+-- option type 'bridge'
 local function find_br_lan(uci)
 	local br_lan_section = nil
 	uci:foreach("network", "device", function(s)
@@ -50,7 +50,7 @@ function lan.configure(args)
 	end
 	uci:save("network")
 
-	--! disable bat0 on alfred if batadv not enabled
+	-- disable bat0 on alfred if batadv not enabled
 	if utils.is_installed("alfred") then
 		local is_batadv_enabled = false
 		local generalProtocols = config.get("network", "protocols")
@@ -80,7 +80,7 @@ function lan.setup_interface(ifname, args)
 		return
 	end
 	local oldIfs = uci:get("network", br_lan_section, "ports") or {}
-	--! it should be a table, it was a string in old OpenWrt releases
+	-- it should be a table, it was a string in old OpenWrt releases
 	if type(oldIfs) == "string" then
 		oldIfs = utils.split(oldIfs, " ")
 	end

@@ -1,6 +1,6 @@
 #!/usr/bin/env lua
---! SPDX-License-Identifier: Apache-2.0
---! Copyright 2017 Marcos Gutierrez <gmarcos87@gmail.com>
+-- SPDX-License-Identifier: Apache-2.0
+-- Copyright 2017 Marcos Gutierrez <gmarcos87@gmail.com>
 
 local ubus = require "ubus"
 local split = require 'lime.utils'.split
@@ -22,7 +22,7 @@ local function get_gateways()
 	}
 	fd = io.popen("batctl gwl")
 	if fd then
-		--! skip header line
+		-- skip header line
 		fd:read("*l")
 
 		repeat
@@ -53,17 +53,17 @@ local function get_originators()
 		originators = {}
 	}
 	local originators_command = (
-		--! gets originators from batctl
+		-- gets originators from batctl
         "batctl o -H 2>/dev/null "..
-		--! removes brackets and parenthesis
+		-- removes brackets and parenthesis
         "| tr -d '[]()' "..
-		--! normalizes output, adding a minus when no asterisk is outputed in each line
+		-- normalizes output, adding a minus when no asterisk is outputed in each line
         "| sed 's/^  / -/g' "..
-		--! removes the space from the beginning of the line
+		-- removes the space from the beginning of the line
         "| sed 's/^ //g' "..
-		--! replaces tabs for commas
+		-- replaces tabs for commas
         "| sed -r 's/\\s+/,/g'"..
-		--! removes the 's' from the last_seen field referencing seconds
+		-- removes the 's' from the last_seen field referencing seconds
         "| sed -r 's/s,/,/g'"
     )
 	fd = io.popen(originators_command)

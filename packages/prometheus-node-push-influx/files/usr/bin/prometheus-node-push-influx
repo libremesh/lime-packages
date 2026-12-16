@@ -1,13 +1,13 @@
 #!/usr/bin/lua
---! SPDX-License-Identifier: Apache-2.0
---! Copyright (c) 2016 Jeff Schornick <jeff@schornick.org>
---! Copyright (c) 2015 Kevin Lyda
+-- SPDX-License-Identifier: Apache-2.0
+-- Copyright (c) 2016 Jeff Schornick <jeff@schornick.org>
+-- Copyright (c) 2015 Kevin Lyda
 
---! Metrics web server
+-- Metrics web server
 
 local socket = require("socket")
 
---! load LiMe config ap_ssid only if it exists. don't fail otherwise
+-- load LiMe config ap_ssid only if it exists. don't fail otherwise
 local status, lime_config = pcall(require, 'lime.config')
 local ap_ssid
 local output
@@ -20,7 +20,7 @@ local interval
 local server_address
 local server_port
 
---! common labels
+-- common labels
 
 local ubus = require "ubus"
 local u = ubus.connect()
@@ -33,7 +33,7 @@ local function debug(...)
   print(socket.gettime(), unpack(args))
 end
 
---! Metric printing
+-- Metric printing
 
 local function print_metric(metric, labels, value)
   local label_string = ""
@@ -103,16 +103,16 @@ local function push_loop()
 
     if tcp then tcp:close() end
     tcp = assert(socket.tcp6())
-    --! seconds
+    -- seconds
     tcp:settimeout(10)
     debug("### try connecting to "..server_address.." over IPv6")
     status_connect, err_connect = tcp:connect(server_address, server_port)
-    --! retry falling back to ipv4
+    -- retry falling back to ipv4
     if not status_connect then
       debug("tcp status:", status_connect, "err:", err_connect)
       debug("# retry connecting to "..server_address.." over IPv4")
       tcp = assert(socket.tcp())
-      --! seconds
+      -- seconds
       tcp:settimeout(10)
       status_connect, err_connect = tcp:connect(server_address, server_port)
     end
@@ -143,7 +143,7 @@ local function push_loop()
   end
 end
 
---! Main program
+-- Main program
 
 for k,v in ipairs(arg) do
   if (v == "-s") or (v == "--server") then

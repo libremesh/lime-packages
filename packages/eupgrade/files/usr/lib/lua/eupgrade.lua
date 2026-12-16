@@ -53,10 +53,10 @@ function eup._file_sha256(path)
 	return utils.unsafe_shell(string.format("sha256sum %s", path)):match("^([^%s]+)")
 end
 
---! check if a new firmware is available for download, returning the information of the version
---! when cached_only is true it will not hit the network (only checking the local cache)
+-- check if a new firmware is available for download, returning the information of the version
+-- when cached_only is true it will not hit the network (only checking the local cache)
 function eup.is_new_version_available(cached_only)
-	--! if 'latest' files are present is because there is a new version
+	-- if 'latest' files are present is because there is a new version
 	if utils.file_exists(eup.FIRMWARE_LATEST_JSON) and utils.file_exists(eup.FIRMWARE_LATEST_JSON_SIGNATURE) then
 		if eup._check_signature(eup.FIRMWARE_LATEST_JSON, eup.FIRMWARE_LATEST_JSON_SIGNATURE) then
 			return json.parse(utils.read_file(eup.FIRMWARE_LATEST_JSON))
@@ -93,7 +93,7 @@ function eup.is_new_version_available(cached_only)
 			end
 		end
 	end
-	--! remove the 'latest' files.
+	-- remove the 'latest' files.
 	utils.unsafe_shell(string.format("rm -f %s %s", eup.FIRMWARE_LATEST_JSON, eup.FIRMWARE_LATEST_JSON_SIGNATURE))
 	return false, message
 end
@@ -137,7 +137,7 @@ function eup.download_firmware(latest_data)
 
 	local image, message
 
-	--! Select the image type, discarding unknown types. Prefer image installer over sysupgrade
+	-- Select the image type, discarding unknown types. Prefer image installer over sysupgrade
 	for _, im in pairs(latest_data["images"]) do
 		if im["type"] == "installer" then
 			image = im

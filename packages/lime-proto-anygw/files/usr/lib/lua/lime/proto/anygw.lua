@@ -27,19 +27,19 @@ function anygw.configure(args)
 	local ipv4, ipv6 = network.primary_address()
 	local anygw_mac = config.get("network", "anygw_mac")
 	anygw_mac = utils.applyNetTemplate16(anygw_mac)
-	--! bytes 4 & 5 vary depending on %N1 and %N2 by default
-	--! local anygw_mac_mask = "ff:ff:ff:00:00:00"
+	-- bytes 4 & 5 vary depending on %N1 and %N2 by default
+	-- local anygw_mac_mask = "ff:ff:ff:00:00:00"
 	local anygw_ipv6 = ipv6:minhost()
 	local anygw_ipv4 = ipv4:minhost()
-	--! SLAAC only works with a /64, per RFC
+	-- SLAAC only works with a /64, per RFC
 	anygw_ipv6:prefix(64)
 	anygw_ipv4:prefix(ipv4:prefix())
 	local baseIfname = "br-lan"
 	local argsDev = { macaddr = anygw_mac }
 	local argsIf = {
 		proto = "static",
-		--! Set high metric for anygw prefix route, so that br-lan is chosen for
-		--! communication with hosts in the same mesh cloud.
+		-- Set high metric for anygw prefix route, so that br-lan is chosen for
+		-- communication with hosts in the same mesh cloud.
 		metric = "2147483647",
 	}
 	argsIf.ip6addr = anygw_ipv6:string()
@@ -53,7 +53,7 @@ function anygw.configure(args)
 
 	uci:set("network", pfr .. "rule6", "rule6")
 	uci:set("network", pfr .. "rule6", "src", anygw_ipv6:host():string() .. "/128")
-	--! 0xaa in decimal
+	-- 0xaa in decimal
 	uci:set("network", pfr .. "rule6", "lookup", "170")
 
 	uci:set("network", pfr .. "route6", "route6")
@@ -91,28 +91,28 @@ function anygw.configure(args)
 	uci:set("dhcp", owrtInterfaceName, "dhcp_option", { "option:mtu," .. anygw.SAFE_CLIENT_MTU })
 	uci:set("dhcp", owrtInterfaceName, "force", "1")
 
-	--! Avoid node hostname being resolved to anygw IP
+	-- Avoid node hostname being resolved to anygw IP
 	uci:foreach("dhcp", "dnsmasq", function(s)
 		uci:set("dhcp", s[".name"], "add_local_fqdn", "0")
 		uci:set("dhcp", s[".name"], "add_local_hostname", "0")
 	end)
 
-	--! Now define host records with proper node IPs
+	-- Now define host records with proper node IPs
 	local hostname = system.get_hostname()
 	uci:set("dhcp", "node_name_dns", "hostrecord")
 	uci:set("dhcp", "node_name_dns", "name", { hostname, hostname .. "." .. cloudDomain })
 	uci:set("dhcp", "node_name_dns", "ip", ipv4:host():string() .. "," .. ipv6:host():string())
 
-	--! Use host-record to declare own DNS entries (and not dnsmasq address as
-	--! it wildcards subdomains)
+	-- Use host-record to declare own DNS entries (and not dnsmasq address as
+	-- it wildcards subdomains)
 	uci:set("dhcp", "anygw_dns", "hostrecord")
 	uci:set("dhcp", "anygw_dns", "name", { "anygw", unpack(anygw.FQDN) })
 	uci:set("dhcp", "anygw_dns", "ip", anygw_ipv4:host():string() .. "," .. anygw_ipv6:host():string())
 
 	uci:save("dhcp")
 
-	--! Let firewall4 append a table of family 'bridge' with chains that hook
-	--! into forward and postrouting.
+	-- Let firewall4 append a table of family 'bridge' with chains that hook
+	-- into forward and postrouting.
 	local includeDir = "/usr/share/nftables.d/ruleset-post/"
 	local nftFileName = "lime-proto-anygw_anycast-rules.nft"
 	fs.mkdirr(includeDir)

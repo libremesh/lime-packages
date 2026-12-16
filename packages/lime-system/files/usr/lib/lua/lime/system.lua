@@ -1,6 +1,6 @@
 #!/usr/bin/lua
 
---! local fs = require("nixio.fs")
+-- local fs = require("nixio.fs")
 
 local config = require("lime.config")
 local network = require("lime.network")
@@ -26,7 +26,7 @@ function system.setup_root_password()
 	local policy = config.get("system", "root_password_policy")
 
 	if policy == "DO_NOTHING" then
-		--! nothing...
+		-- nothing...
 		print("By default DO_NOTHING with root password, to not interfere with manual overwrites.")
 	elseif policy == "SET_SECRET" then
 		local secret = config.get("system", "root_password_secret")
@@ -38,9 +38,9 @@ function system.setup_root_password()
 			utils.set_root_secret(secret)
 		end
 	elseif policy == "RANDOM" then
-		--! Not having a password can be specified by the secret being empty
-		--! or also being '*' or '!'. So we asume there is no password set
-		--! in both cases.
+		-- Not having a password can be specified by the secret being empty
+		-- or also being '*' or '!'. So we asume there is no password set
+		-- in both cases.
 		if #utils.get_root_secret() <= 1 then
 			utils.set_password("root", utils.random_string(30))
 		end
@@ -50,7 +50,7 @@ function system.setup_root_password()
 end
 
 function system.clean()
-	--! nothing to clean
+	-- nothing to clean
 end
 
 function system.configure()
@@ -68,17 +68,17 @@ function system.configure()
 	uci:save("uhttpd")
 end
 
---! function system.apply()
---!     --! apply hostname
---!     local hostname
---!     local uci = config.get_uci_cursor()
---!     uci:foreach("system", "system", function(s)
---! 		--! FIXME Doesn't we already have hostname in s["hostname"] without executing the get ?
---!         hostname = uci:get("system", s[".name"], "hostname")
---!     end)
---!     fs.writefile("/proc/sys/kernel/hostname", hostname)
---!     --! apply uhttpd settings
---!     os.execute("/etc/init.d/uhttpd reload")
---! end
+-- function system.apply()
+--     -- apply hostname
+--     local hostname
+--     local uci = config.get_uci_cursor()
+--     uci:foreach("system", "system", function(s)
+-- 		-- FIXME Doesn't we already have hostname in s["hostname"] without executing the get ?
+--         hostname = uci:get("system", s[".name"], "hostname")
+--     end)
+--     fs.writefile("/proc/sys/kernel/hostname", hostname)
+--     -- apply uhttpd settings
+--     os.execute("/etc/init.d/uhttpd reload")
+-- end
 
 return system

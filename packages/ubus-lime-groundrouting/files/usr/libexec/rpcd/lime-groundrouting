@@ -1,6 +1,6 @@
 #!/usr/bin/env lua
---! SPDX-License-Identifier: Apache-2.0
---! Copyright 2018 Marcos Gutierrez <gmarcos87@gmail.com>
+-- SPDX-License-Identifier: Apache-2.0
+-- Copyright 2018 Marcos Gutierrez <gmarcos87@gmail.com>
 
 local ubus = require "ubus"
 local json = require 'luci.jsonc'
@@ -9,7 +9,7 @@ local network = require 'lime.network'
 local libuci = require "uci"
 
 local function shell(command)
-    --! TODO(nicoechaniz): sanitize or evaluate if this is a security risk
+    -- TODO(nicoechaniz): sanitize or evaluate if this is a security risk
     local handle = io.popen(command)
     local result = handle:read("*a")
     handle:close()

@@ -6,7 +6,7 @@ local AUTHORIZED_MACS_PATH = "packages/pirania/files/usr/bin/pirania_authorized_
 
 local uci
 
---! Capture stdout prints from the loaded script
+-- Capture stdout prints from the loaded script
 local captured_output = {}
 local function capture_print(...)
 	local args = { ... }
