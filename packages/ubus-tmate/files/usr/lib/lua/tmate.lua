@@ -1,6 +1,5 @@
 #!/usr/bin/env lua
 --! SPDX-License-Identifier: AGPL-3.0-only
---!
 --! Copyright (C) 2013-2020 LibreMesh.org
 
 local utils = require("lime.utils")

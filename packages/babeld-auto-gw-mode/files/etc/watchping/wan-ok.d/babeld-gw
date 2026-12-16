@@ -1,6 +1,5 @@
 #!/usr/bin/lua
 --! SPDX-License-Identifier: AGPL-3.0-only
---!
 --! Copyright (C) 2021 Santiago Piccinini <spiccinini@altermundi.net>
 
 local ubus = require "ubus"

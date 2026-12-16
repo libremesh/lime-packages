@@ -1,6 +1,5 @@
 #!/usr/bin/env lua
 --! SPDX-License-Identifier: Apache-2.0
---!
 --! Copyright 2017 Marcos Gutierrez <gmarcos87@gmail.com>
 --! Copyright 2020 Santiago Piccinini <spiccinini@altermundi.net>
 

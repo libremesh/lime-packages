@@ -1,6 +1,5 @@
 #!/usr/bin/lua
 --! SPDX-License-Identifier: AGPL-3.0-or-later
---!
 --! LibreMesh
 --! Copyright (C) 2023  Javier Jorge <jjorge@inti.gob.ar>
 --! Copyright (C) 2023  Asociación Civil Altermundi <info@altermundi.net>

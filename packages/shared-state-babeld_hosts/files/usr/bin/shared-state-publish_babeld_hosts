@@ -1,6 +1,5 @@
 #!/usr/bin/lua
 --! SPDX-License-Identifier: AGPL-3.0-only
---!
 --! Copyright (C) 2019  Gioacchino Mazzurco <gio@altermundi.net>
 
 local JSON = require("luci.jsonc")

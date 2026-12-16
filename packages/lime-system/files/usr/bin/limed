@@ -1,10 +1,8 @@
 #!/usr/bin/lua
 
 --! LibreMesh community mesh networks meta-firmware
---!
 --! Copyright (C) 2024  Gioacchino Mazzurco <gio@polymathes.cc>
 --! Copyright (C) 2024  Asociación Civil Altermundi <info@altermundi.net>
---!
 --! SPDX-License-Identifier: AGPL-3.0-only
 
 local config = require("lime.config")

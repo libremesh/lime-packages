@@ -42,7 +42,6 @@ function functools.curry(func, num_args)
 end
 
 --! reverse(...) : take some tuple and return a tuple of	elements in reverse order
---!
 --! e.g.	"reverse(1,2,3)" returns 3,2,1
 function functools.reverse(...)
 	--! reverse args by building a function to do it, similar to the unpack() example

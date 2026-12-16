@@ -1,6 +1,5 @@
 #!/usr/bin/env lua
 --! SPDX-License-Identifier: Apache-2.0
---!
 --! Copyright 2018 Marcos Gutierrez <gmarcos87@gmail.com>
 
 local ubus = require "ubus"

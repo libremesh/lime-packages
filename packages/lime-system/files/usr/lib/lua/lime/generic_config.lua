@@ -65,11 +65,9 @@ end
 --! copy_asset copy an file from the assets directory into a specified path.
 --! The node asset directories are /etc/lime-assets/node and /etc/lime-assets/community.
 --! The community directory should contain the same files in all the community nodes.
---!
 --! config copy_asset collectd
 --!    option asset 'community/collectd.conf' # or 'node/collectd.conf' or 'community/mynode_collectd.conf'
 --!    option dst '/etc/collectd.conf'
---!
 
 function gen_cfg.do_copy_assets()
 	local ok = true
@@ -98,11 +96,9 @@ function gen_cfg.do_copy_assets()
 end
 
 --! Executes a file from the assets directory scheme explained in copy_asset.
---!
 --! config run_asset dropbear
 --!     option asset 'community/dropbear.sh'
 --!     option when 'ATFIRSTBOOT' # ATFIRSTBOOT, ATCONFIG
---!
 function gen_cfg.do_run_assets(when)
 	local ok = true
 	utils.log("Running assets on " .. when .. " :")

@@ -1,6 +1,5 @@
 #!/usr/bin/lua
 --! SPDX-License-Identifier: AGPL-3.0-or-later
---!
 --! Copyright (C) 2018 Gioacchino Mazzurco <gio@altermundi.net>
 
 local network = require("lime.network")
