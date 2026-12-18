@@ -1,0 +1,117 @@
+#!/bin/sh
+
+PROG="/usr/bin/watchping"
+
+interface="${1:-}"
+timeout="${2:?}"
+pinghosts="${3:?}"
+pinginterval="${4:?}"
+hookname="${5:-}"
+device="${6:-}"
+forcedelay="${7:-}"
+pinghosts_mode="${8:-}"
+
+append_string() {
+	local varname="$1"
+	local add="$2"
+	local separator="${3:- }"
+	local actual
+	eval "actual=\$$varname"
+
+	# shellcheck disable=SC2034
+	new="${actual:+$actual$separator}$add"
+	eval "$varname=\$new"
+}
+
+timetoseconds() {
+	local time="$1"
+	seconds=0
+
+	{ [ "$time" -ge 1 ] 2>/dev/null && seconds="$time"; } ||
+		{ [ "${time%s}" -ge 1 ] 2>/dev/null && seconds="${time%s}"; } ||
+		{ [ "${time%m}" -ge 1 ] 2>/dev/null && seconds=$((${time%m} * 60)); } ||
+		{ [ "${time%h}" -ge 1 ] 2>/dev/null && seconds=$((${time%h} * 3600)); } ||
+		{ [ "${time%d}" -ge 1 ] 2>/dev/null && seconds=$((${time%d} * 86400)); }
+}
+
+delay() {
+	timetoseconds "$1"
+	local boot_delay="$seconds"
+	sleep "$boot_delay"
+}
+
+start_watchping_task() {
+	# By default the hookname if unspecified is the interface name
+	[ -z "$hookname" ] && hookname="$interface"
+	[ -z "$hookname" ] && hookname="internet"
+	error=""
+	ifname=""
+
+	# An empty interface is used to ping to internet from a device without a wan interface via i.e. a babeld route
+	if [ -z "$interface" ]; then
+		ifname=""
+		delay "$forcedelay"
+	elif [ -n "$device" ]; then
+		ifname="$device"
+		logger -p user.info -t "watchping" "using manually configured network device '$device'"
+		delay "$forcedelay"
+	else
+		# The ifname option stored in /var/state/network together with up=1
+		# gives the exact network device's name of an 'up' interface
+		ifname=$(uci -q -P /var/state get network."$interface".ifname)
+
+		# Wait introduced for ethernet attached wifi devices which could take some time to boot
+		# Wait 15s when the interface's ifname is not present in /var/state/network
+		# This is required to wait for normal network devices to come up at boot
+		if [ -z "$ifname" ]; then
+			logger -p user.info -t "watchping" "interface $interface doesn't have a usable network device (yet?) waiting $forcedelay to try again"
+			delay "$forcedelay"
+			ifname=$(uci -q -P /var/state get network."$interface".ifname)
+			if [ -z "$ifname" ]; then
+				# Use the interface as fallback
+				logger -p user.info -t "watchping" "interface $interface does not exist in openwrt but continuing..."
+				ifname="$interface"
+			fi
+		fi
+	fi
+
+	# If the network device is not empty and doesn't exist do not start the watchping task
+	# The watchping service is restarted by the the service triggers if the interface came up
+	if [ -n "$ifname" ] && [ ! -r "/sys/class/net/$ifname/ifindex" ]; then
+		logger -p daemon.info -t "watchping" "network device '$ifname' unsupported or not found! Exiting"
+		return
+	fi
+
+	timetoseconds "$timeout"
+	timeout="$seconds"
+	[ "$timeout" -ge 1 ] ||
+		append_string "error" 'timeout is not a valid time value (ex: "30"; "4m"; "6h"; "2d")' "; "
+	[ -n "$pinghosts" ] ||
+		append_string "error" "pinghosts must be set" "; "
+	if [ -n "$pinginterval" ]; then
+		timetoseconds "$pinginterval"
+		pinginterval="$seconds"
+		if [ "$pinginterval" -ge 0 ]; then
+			[ "$pinginterval" -le "$timeout" ] ||
+				append_string "error" "pinginterval must be less than timeout" "; "
+		else
+			append_string "error" 'pinginterval is not a valid time value (ex: "30"; "4m"; "6h"; "2d")' "; "
+		fi
+	else
+		pinginterval="$((timeout / 20))"
+	fi
+
+	[ "$pinginterval" -le "$timeout" ] ||
+		append_string "error" "pinginterval is not recognised" "; "
+
+	[ -n "$error" ] && {
+		logger -p user.err -t "watchping" "daemon $1 not started - $error"
+		return
+	}
+
+	$PROG "$interface" "$timeout" "$pinghosts" "$pinginterval" "$hookname" "$ifname" "$pinghosts_mode" &
+
+	logger -p user.info -t "watchping" "started task (interface=$interface;timeout=$timeout;pinghosts=$pinghosts;pinginterval=$pinginterval;hookname=$hookname,device=$ifname,pinghosts_mode=$pinghosts_mode)"
+}
+
+start_watchping_task "$interface" "$timeout" "$pinghosts" "$pinginterval" "$hookname" "$device" "$forcedelay" "$pinghosts_mode"
