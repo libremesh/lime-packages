@@ -61,7 +61,7 @@ walk(root, function(path)
 	if not endsWith(path, ".lua") then
 		local line = firstLine(path)
 		if isLuaShebang(line) then
-			print(path)
+			-- print(path)
 			table.insert(include_lua_files, path)
 		end
 	end

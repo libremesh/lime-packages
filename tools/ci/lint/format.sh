@@ -2,6 +2,6 @@
 
 set -e
 
-uv run shfmt -d .
+uv run shfmt -d packages scripts tests tools
 
-uv run stylua -c .
+uv run stylua -c packages scripts tests tools
