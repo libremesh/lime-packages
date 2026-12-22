@@ -1,10 +1,10 @@
 #!/usr/bin/lua
 
---! LibreMesh
---! Generic hook to be called as a symbolic link for each ref type
---! Copyright (C) 2024  Javier Jorge
---! Copyright (C) 2024  Asociación Civil Altermundi <info@altermundi.net>
---! SPDX-License-Identifier: AGPL-3.0-only
+-- LibreMesh
+-- Generic hook to be called as a symbolic link for each ref type
+-- Copyright (C) 2024  Javier Jorge
+-- Copyright (C) 2024  Asociación Civil Altermundi <info@altermundi.net>
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 local JSON = require("luci.jsonc")
 local utils = require "lime.utils"

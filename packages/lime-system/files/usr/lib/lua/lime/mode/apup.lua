@@ -1,11 +1,9 @@
 #!/usr/bin/lua
 
---! LibreMesh community mesh networks meta-firmware
---!
---! Copyright (C) 2024  Gioacchino Mazzurco <gio@polymathes.cc>
---! Copyright (C) 2024  Asociación Civil Altermundi <info@altermundi.net>
---!
---! SPDX-License-Identifier: AGPL-3.0-only
+-- LibreMesh community mesh networks meta-firmware
+-- Copyright (C) 2024  Gioacchino Mazzurco <gio@polymathes.cc>
+-- Copyright (C) 2024  Asociación Civil Altermundi <info@altermundi.net>
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 local wireless = require("lime.wireless")
 
@@ -24,7 +22,7 @@ function apup.PEER_SUFFIX()
 end
 
 function apup.setup_radio(radio, args)
-	--! checks("table", "?table")
+	-- checks("table", "?table")
 
 	args["network"] = "lan"
 	args["apup"] = "1"
@@ -33,7 +31,7 @@ function apup.setup_radio(radio, args)
 	return wireless.createBaseWirelessIface(radio, apup.WIFI_MODE(), apup.WIFI_MODE_SUFFIX(), args)
 end
 
---! TODO: port all modes to .WIFI_MODE()
+-- TODO: port all modes to .WIFI_MODE()
 apup.wifi_mode = "ap"
 
 return apup

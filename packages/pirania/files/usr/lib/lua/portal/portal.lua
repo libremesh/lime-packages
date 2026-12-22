@@ -1,3 +1,5 @@
+#!/usr/bin/lua
+
 local utils = require("lime.utils")
 local config = require("lime.config")
 local shared_state = require("shared-state")
@@ -65,8 +67,8 @@ function portal.get_authorized_macs()
 	return auth_macs
 end
 
---! Returns MACs with active unrestricted vouchers
---! Only works in voucher mode; read_for_access doesn't support unrestricted flag
+-- Returns MACs with active unrestricted vouchers
+-- Only works in voucher mode; read_for_access doesn't support unrestricted flag
 function portal.get_unrestricted_macs()
 	local unrestricted_macs = {}
 	local with_vouchers = portal.get_config().with_vouchers
@@ -82,7 +84,7 @@ function portal.update_captive_portal(daemonized)
 	if daemonized then
 		utils.execute_daemonized("captive-portal update")
 	else
-		--! redirects stdout and stderr to /dev/null to not trigger 502 Bad Gateway after voucher portal auth
+		-- redirects stdout and stderr to /dev/null to not trigger 502 Bad Gateway after voucher portal auth
 		os.execute("captive-portal update > /dev/null 2>&1")
 	end
 end

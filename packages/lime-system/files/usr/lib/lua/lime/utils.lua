@@ -1,11 +1,9 @@
 #!/usr/bin/lua
 
---! LibreMesh community mesh networks meta-firmware
---!
---! Copyright (C) 2014-2023  Gioacchino Mazzurco <gio@eigenlab.org>
---! Copyright (C) 2023  Asociación Civil Altermundi <info@altermundi.net>
---!
---! SPDX-License-Identifier: AGPL-3.0-only
+-- LibreMesh community mesh networks meta-firmware
+-- Copyright (C) 2014-2023  Gioacchino Mazzurco <gio@eigenlab.org>
+-- Copyright (C) 2023  Asociación Civil Altermundi <info@altermundi.net>
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 local utils = {}
 
@@ -27,7 +25,7 @@ function utils.dbg(...)
 	ofd:write(debug.getinfo(2, "S").source, ":", debug.getinfo(2, "l").currentline, " ", debug.getinfo(2, "n").name)
 
 	for n = 1, select("#", ...) do
-		--! Assigantion needed to take only the Nth element discarding the rest
+		-- Assigantion needed to take only the Nth element discarding the rest
 		local nE = select(n, ...)
 		ofd:write(" ", nE)
 	end
@@ -77,8 +75,8 @@ function utils.printf(fmt, ...)
 	print(string.format(fmt, ...))
 end
 
---! escape the magic characters: ( ) . % + - * ? [ ] ^ $
---! useful to use with gsub / match when finding exactly a string
+-- escape the magic characters: ( ) . % + - * ? [ ] ^ $
+-- useful to use with gsub / match when finding exactly a string
 function utils.literalize(str)
 	local ret, _ = str:gsub("[%(%)%.%%%+%-%*%?%[%]%^%$]", function(c)
 		return "%" .. c
@@ -156,20 +154,20 @@ function utils.applyNetTemplate10(template)
 	return template
 end
 
---! This function is inspired to http://lua-users.org/wiki/VarExpand
---! version: 0.0.1
---! code: Ketmar // Avalon Group
---! licence: public domain
---! expand $var and ${var} in string
---! ${var} can call Lua functions: ${string.rep(' ', 10)}
---! `$' can be screened with `\'
---! `...': args for $<number>
---! if `...' is just a one table -- take it as args
+-- This function is inspired to http://lua-users.org/wiki/VarExpand
+-- version: 0.0.1
+-- code: Ketmar // Avalon Group
+-- licence: public domain
+-- expand $var and ${var} in string
+-- ${var} can call Lua functions: ${string.rep(' ', 10)}
+-- `$' can be screened with `\'
+-- `...': args for $<number>
+-- if `...' is just a one table -- take it as args
 function utils.expandVars(s, ...)
 	local args = { ... }
 	args = #args == 1 and type(args[1]) == "table" and args[1] or args
 
-	--! return true if there was an expansion
+	-- return true if there was an expansion
 	local function DoExpand(iscode)
 		local was = false
 		local mask = iscode and "()%$(%b{})" or "()%$([%a%d_]*)"
@@ -215,7 +213,7 @@ function utils.expandVars(s, ...)
 	return s
 end
 
---! return a string that can be a part of an url
+-- return a string that can be a part of an url
 function utils.slugify(s)
 	s = s:gsub("[^-a-zA-Z0-9]", "-")
 	return s
@@ -234,7 +232,7 @@ function utils.sanitize_hostname(hostname)
 	return hostname
 end
 
---! validate that a hostname is also DNS valid
+-- validate that a hostname is also DNS valid
 function utils.is_valid_hostname(hostname)
 	if hostname and (#hostname < 64) and hostname:match("^[a-zA-Z0-9][a-zA-Z0-9%-]*[a-zA-Z0-9]$") then
 		return true
@@ -292,7 +290,7 @@ function utils.has_value(tab, val)
 	return false
 end
 
---! contact array a2 to the end of array a1
+-- contact array a2 to the end of array a1
 function utils.arrayConcat(a1, a2)
 	for _, i in ipairs(a2) do
 		table.insert(a1, i)
@@ -300,7 +298,7 @@ function utils.arrayConcat(a1, a2)
 	return a1
 end
 
---! melt table t1 into t2, if keys exists in both tables use value of t2
+-- melt table t1 into t2, if keys exists in both tables use value of t2
 function utils.tableMelt(t1, t2)
 	for key, value in pairs(t2) do
 		t1[key] = value
@@ -335,13 +333,13 @@ function utils.printJson(obj)
 	print(json.stringify(obj))
 end
 
---! use rpcd_readline() in libexec/rpcd/ scripts to access the arguments that
---! are passed through stdin. The use of this functions allows testing.
+-- use rpcd_readline() in libexec/rpcd/ scripts to access the arguments that
+-- are passed through stdin. The use of this functions allows testing.
 function utils.rpcd_readline()
 	return io.read()
 end
 
---! for testing only
+-- for testing only
 utils._uptime_line = nil
 
 function utils.uptime_s()
@@ -349,16 +347,16 @@ function utils.uptime_s()
 	return tonumber(string.match(uptime_line, "^%S+"))
 end
 
---! Escape strings for safe shell usage.
+-- Escape strings for safe shell usage.
 function utils.shell_quote(s)
-	--! Based on Python's shlex.quote()
+	-- Based on Python's shlex.quote()
 	return "'" .. string.gsub(s, "'", "'\"'\"'") .. "'"
 end
 
---! Excutes a shell command, waits for completion and returns stdout.
---! Warning! Use this function carefully as it could be exploited if used with
---! untrusted input. Always use function utils.shell_quote() to escape untrusted
---! input.
+-- Excutes a shell command, waits for completion and returns stdout.
+-- Warning! Use this function carefully as it could be exploited if used with
+-- untrusted input. Always use function utils.shell_quote() to escape untrusted
+-- input.
 function utils.unsafe_shell(command)
 	local handle = io.popen(command)
 	local result = handle:read("*a")
@@ -366,7 +364,7 @@ function utils.unsafe_shell(command)
 	return result
 end
 
---! based on luci.sys.setpassword
+-- based on luci.sys.setpassword
 function utils.set_password(username, password)
 	local user = utils.shell_quote(username)
 	local pass = utils.shell_quote(password)
@@ -376,7 +374,7 @@ end
 function utils.get_root_secret()
 	local f = io.open(utils.SHADOW_FILENAME, "r")
 	if f ~= nil then
-		local root_line = f:read("*l") --! root user is always in the first line
+		local root_line = f:read("*l") -- root user is always in the first line
 		local secret = root_line:match("root:(.-):")
 		return secret
 	end
@@ -385,13 +383,13 @@ end
 function utils.set_root_secret(secret)
 	local f = io.open(utils.SHADOW_FILENAME, "r")
 	if f ~= nil then
-		--! perform a backup of the shadow
+		-- perform a backup of the shadow
 		local f_bkp = io.open(utils.SHADOW_FILENAME .. "-", "w")
 		f_bkp:write(f:read("*a"))
 		f:seek("set")
 		f_bkp:close()
 
-		local root_line = f:read("*l") --! root user is always in the first line
+		local root_line = f:read("*l") -- root user is always in the first line
 		local _, ends = string.find(root_line, "root:.-:")
 		local content = "root:" .. secret .. root_line:sub(ends) .. "\n"
 		content = content .. f:read("*a")
@@ -404,17 +402,17 @@ end
 
 function utils.set_shared_root_password(password)
 	local uci = config.get_uci_cursor()
-	--! this takes 1 second, it may be replaced with nixio.crypt(password, '$1$vv44cu1H')
+	-- this takes 1 second, it may be replaced with nixio.crypt(password, '$1$vv44cu1H')
 	utils.set_password("root", password)
 	uci:set("lime-community", "system", "root_password_policy", "SET_SECRET")
 	uci:set("lime-community", "system", "root_password_secret", utils.get_root_secret())
 end
 
---! returns a random string. filter is an optional function to reduce the possible characters.
---! by default the filter allows all the alphanumeric characters
+-- returns a random string. filter is an optional function to reduce the possible characters.
+-- by default the filter allows all the alphanumeric characters
 function utils.random_string(length, filter)
 	if filter == nil then
-		--! all alphanumeric characters
+		-- all alphanumeric characters
 		filter = function(c)
 			return string.match(c, "%w") ~= nil
 		end
@@ -430,18 +428,18 @@ function utils.random_string(length, filter)
 	return out
 end
 
---! Return a list of files to keep when upgrading. Existence of the files is not guaranteed.
+-- Return a list of files to keep when upgrading. Existence of the files is not guaranteed.
 function utils.keep_on_upgrade_files()
 	local file_lists = config.get("system", "keep_on_upgrade", "")
 	local files = {}
 	for _, list in pairs(utils.split(file_lists, " ")) do
-		--! convert non absolute paths to absolute
+		-- convert non absolute paths to absolute
 		if not utils.stringStarts(list, "/") then
 			list = utils.KEEP_ON_UPGRADE_FILES_BASE_PATH .. list
 		end
 		if utils.file_exists(list) then
 			for file_name in io.lines(list) do
-				--! exclude comments, blank lines, etc
+				-- exclude comments, blank lines, etc
 				if utils.stringStarts(file_name, "/") then
 					table.insert(files, file_name)
 				end
@@ -451,14 +449,14 @@ function utils.keep_on_upgrade_files()
 	return files
 end
 
---! Run a command in a shell and daemonized directly in pid 1 (similar to diswon/nohup)
---! If out_file optional arg is passed then stdout and stderr will go to that file.
+-- Run a command in a shell and daemonized directly in pid 1 (similar to diswon/nohup)
+-- If out_file optional arg is passed then stdout and stderr will go to that file.
 function utils.execute_daemonized(cmd, out_file, stdin)
 	if out_file == nil then
 		out_file = "/dev/null"
 	end
 	if not stdin then
-		--! closing standard input
+		-- closing standard input
 		stdin = "0<&-"
 	else
 		stdin = "0<" .. stdin
@@ -483,7 +481,7 @@ end
 function utils.mac2ipv6linklocal(text)
 	local function f(mac0, mac1, mac2, mac3, mac4, mac5)
 		local mac0_xored = string.format("%x", utils.bitwise_xor(tonumber(mac0, 16), 0x02))
-		--! going from and to string to remove leading zeroes and convert to lowercase
+		-- going from and to string to remove leading zeroes and convert to lowercase
 		local gr1 = string.format("%x", tonumber(mac0_xored .. mac1, 16))
 		local gr2 = string.format("%x", tonumber(mac2 .. "ff", 16))
 		local gr3 = string.format("%x", tonumber("fe" .. mac3, 16))
@@ -494,8 +492,8 @@ function utils.mac2ipv6linklocal(text)
 	return ret
 end
 
---! do a HTTP GET returning the body or nil. If out_file is provided then the body is saved
---! to this file and true is returned instead
+-- do a HTTP GET returning the body or nil. If out_file is provided then the body is saved
+-- to this file and true is returned instead
 function utils.http_client_get(url, timeout_s, out_file)
 	local remove_file = false
 	if not out_file then
@@ -554,8 +552,8 @@ function utils.open_with_lock(fname, max_wait_s)
 	return fd
 end
 
---! Object store database. Uses json as on disk format. Uses posix file locks to prevent corruption,
---! be aware that this mechanism does only works between processes and not beteen threads or same thread.
+-- Object store database. Uses json as on disk format. Uses posix file locks to prevent corruption,
+-- be aware that this mechanism does only works between processes and not beteen threads or same thread.
 function utils.read_obj_store(datafile)
 	local fd = utils.open_with_lock(datafile)
 	local store
@@ -605,8 +603,8 @@ function utils.is_valid_mac(stringArg)
 	end
 end
 
---! TODO: Better having a C strcmp/memcmp like behavior so the output can be
---! used for sorting beyond determining equality
+-- TODO: Better having a C strcmp/memcmp like behavior so the output can be
+-- used for sorting beyond determining equality
 function utils.deepcompare(t1, t2)
 	if t1 == t2 then
 		return true
@@ -635,7 +633,7 @@ function utils.deepcompare(t1, t2)
 end
 
 function utils.is_dsa(port)
-	--! Code adapted from Jow https://forum.openwrt.org/t/how-to-detect-dsa/111868/4
+	-- Code adapted from Jow https://forum.openwrt.org/t/how-to-detect-dsa/111868/4
 	port = port or "*"
 	return 0 == os.execute("grep -sq DEVTYPE=dsa /sys/class/net/" .. port .. "/uevent")
 end

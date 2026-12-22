@@ -1,6 +1,6 @@
---! SPDX-License-Identifier: GPL-2.0-or-later
---!
---! Copyright (C) 2019 Pau Escrich
+#!/usr/bin/lua
+-- SPDX-License-Identifier: GPL-2.0-or-later
+-- Copyright (C) 2019 Pau Escrich
 
 require("luci.sys")
 local fs = require("nixio.fs")

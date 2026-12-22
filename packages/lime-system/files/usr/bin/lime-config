@@ -3,7 +3,7 @@
 local config = require("lime.config")
 
 local function getopt( arg, options )
-  --! Taken from http://lua-users.org/wiki/AlternativeGetOpt
+  -- Taken from http://lua-users.org/wiki/AlternativeGetOpt
   local tab = {}
   for k, v in ipairs(arg) do
     if string.sub( v, 1, 2) == "--" then
@@ -53,8 +53,8 @@ else
 
 	config.main()
 
-	--! using --no-commit doesn't guarantee filesystem will not be changed
-	--! mainly because many config files are not uci-based
+	-- using --no-commit doesn't guarantee filesystem will not be changed
+	-- mainly because many config files are not uci-based
 	if not opts["no-commit"] and not opts["n"] then
 		local uci = require("uci"):cursor()
 		for config_changed,_ in pairs(uci:changes()) do

@@ -1,8 +1,7 @@
 #!/usr/bin/env lua
---! SPDX-License-Identifier: AGPL-3.0-only
---!
---! Copyright (C) 2020 LibreMesh.org
---! Copyright 2020 Santiago Piccinini <spiccinini@altermindi.net>
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- Copyright (C) 2020 LibreMesh.org
+-- Copyright 2020 Santiago Piccinini <spiccinini@altermindi.net>
 
 local utils = require("lime.utils")
 local config = require("lime.config")
@@ -75,7 +74,7 @@ function limeutilsadmin.firmware_confirm()
 	return { status = status, exit_code = exit_code }
 end
 
---! Creates a client connection to a wifi hotspot
+-- Creates a client connection to a wifi hotspot
 function limeutilsadmin.hotspot_wwan_enable(msgArg)
 	local msg = msgArg or {}
 	local status, errmsg = hotspot_wwan.safe_enable(msg.ssid, msg.password, msg.encryption, msg.radio)
@@ -106,7 +105,7 @@ function limeutilsadmin.safe_reboot(msg)
 		return f ~= nil
 	end
 
-	--! Get safe-reboot status
+	-- Get safe-reboot status
 	if msg.action == nil then
 		return { error = true }
 	end
@@ -114,7 +113,7 @@ function limeutilsadmin.safe_reboot(msg)
 		result.status = getStatus()
 	end
 
-	--! Start safe-reboot
+	-- Start safe-reboot
 	if msg.action == "start" then
 		local args = ""
 		if msg.value ~= nil then
@@ -133,14 +132,14 @@ function limeutilsadmin.safe_reboot(msg)
 		end
 	end
 
-	--! Reboot now and wait for fallback timeout
+	-- Reboot now and wait for fallback timeout
 	if msg.action == "now" then
 		assert(io.popen("safe-reboot now"))
 		result.status = getStatus()
 		result.now = result.status
 	end
 
-	--! Keep changes and stop safe-reboot
+	-- Keep changes and stop safe-reboot
 	if msg.action == "cancel" then
 		result.status = true
 		result.canceled = false
@@ -152,7 +151,7 @@ function limeutilsadmin.safe_reboot(msg)
 		end
 	end
 
-	--! Discard changes - Restore previous state and reboot
+	-- Discard changes - Restore previous state and reboot
 	if msg.action == "discard" then
 		local sr = assert(io.popen("safe-reboot discard"))
 		sr:close()

@@ -8,4 +8,4 @@ if [ "$local" != "" ] && { [ -f "$local" ] || [ -d "$local" ]; }; then
 	return
 fi
 
-luacheck packages tests tools
+luacheck packages scripts tests tools

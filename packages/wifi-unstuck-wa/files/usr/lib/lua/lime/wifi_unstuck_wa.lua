@@ -1,14 +1,16 @@
+#!/usr/bin/lua
+
 local config = require("lime.config")
 local utils = require("lime.utils")
 local iwinfo = require("iwinfo")
 local nixio = require("nixio")
 local wu = {}
 
---! so we always scan in at least one different frequency
+-- so we always scan in at least one different frequency
 wu.FREQ_2GHZ_LIST = "2412 2462"
 wu.FREQ_5GHZ_LIST = "5180 5240"
 
---! if iw runs for 5 min, it is likely hanging
+-- if iw runs for 5 min, it is likely hanging
 wu.TIMEOUT = tonumber(config.get("wifi", "unstuck_timeout", 300))
 
 function wu.get_stickable_ifaces()
@@ -20,7 +22,7 @@ function wu.get_stickable_ifaces()
 		if entry.mode == "mesh" or entry.mode == "adhoc" or entry.mode == "sta" or entry.mode == "ap" then
 			local device_path = uci:get("wireless", entry.device, "path")
 			local device_disabled = uci:get("wireless", entry.device, "disabled")
-			--! get only one interface per radio and check that the radio is not disabled
+			-- get only one interface per radio and check that the radio is not disabled
 			if device_path and device_disabled == "0" and devices[device_path] == nil then
 				table.insert(ifaces, entry.ifname)
 				devices[device_path] = 1
@@ -38,10 +40,10 @@ function wu.wait_and_kill_on_timeout(pid_time_started)
 	end
 
 	repeat
-		--! wait for 100ms
+		-- wait for 100ms
 		nixio.nanosleep(0, 100e6)
 
-		--! see if something changed
+		-- see if something changed
 		while true do
 			local pid, _, _ = nixio.waitpid(nil, "nohang")
 			if not pid then
@@ -53,19 +55,19 @@ function wu.wait_and_kill_on_timeout(pid_time_started)
 			pid_done[pid] = true
 		end
 
-		--! see if time is up
+		-- see if time is up
 		local now = os.time()
 		for pid, time_started in pairs(pid_time_started) do
 			local time_is_up = now - time_started > wu.TIMEOUT
 			if not pid_done[pid] and time_is_up then
-				--! time is up. send SIGTERM
+				-- time is up. send SIGTERM
 				nixio.kill(pid, 15)
-				--! we don't care any longer about processes we signaled
+				-- we don't care any longer about processes we signaled
 				pid_done[pid] = true
 			end
 		end
 
-		--! see if there are remaining processes
+		-- see if there are remaining processes
 		local all_done = true
 		for _, done in pairs(pid_done) do
 			all_done = all_done and done
@@ -88,8 +90,8 @@ function wu.do_workaround()
 			end
 			utils.log(cmd)
 
-			--! we can not use os.popen here, because it does not give us the
-			--! pid
+			-- we can not use os.popen here, because it does not give us the
+			-- pid
 			local pid = nixio.fork()
 			if pid == 0 then
 				nixio.exec("/bin/sh", "-c", cmd .. " >/dev/null")
@@ -109,7 +111,7 @@ function wu.configure()
 	local interval = tonumber(config.get("wifi", "unstuck_interval", -1))
 
 	if interval and interval > 0 then
-		--! use sed to replace interval in /etc/crontabs/root
+		-- use sed to replace interval in /etc/crontabs/root
 		io.popen(
 			"sed -i 's/\\*\\/\\d\\+ \\* \\* \\* \\* ((wifi-unstuck &> \\/dev\\/"
 				.. "null)&)/*\\/"
@@ -121,7 +123,7 @@ function wu.configure()
 end
 
 function wu.clean()
-	--! nothing to clean, but needs to be declared to comply with the API
+	-- nothing to clean, but needs to be declared to comply with the API
 end
 
 return wu

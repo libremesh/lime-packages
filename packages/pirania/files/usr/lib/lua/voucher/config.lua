@@ -1,3 +1,5 @@
+#!/usr/bin/lua
+
 local uci = require("uci")
 local pirania_config = "pirania"
 

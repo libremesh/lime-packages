@@ -12,8 +12,8 @@ function apbb.setup_interface(ifname, args)
 		local libuci = require("uci")
 		local uci = libuci:cursor()
 
-		--! sanitize passed ifname for constructing uci section name
-		--! because only alphanumeric and underscores are allowed
+		-- sanitize passed ifname for constructing uci section name
+		-- because only alphanumeric and underscores are allowed
 		local networkInterfaceName = network.limeIfNamePrefix .. ifname:gsub("[^%w_]", "_")
 
 		uci:set("network", networkInterfaceName, "interface")

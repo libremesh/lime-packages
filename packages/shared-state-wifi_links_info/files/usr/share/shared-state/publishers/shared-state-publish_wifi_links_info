@@ -1,11 +1,11 @@
 #!/usr/bin/lua
 
---! LibreMesh
---! Copyright (C) 2019  Gioacchino Mazzurco <gio@altermundi.net>
---! Copyright (c) 2023  Javier Jorge <jjorge@inti.gob.ar>
---! Copyright (c) 2023  Instituto Nacional de Tecnología Industrial
---! Copyright (C) 2023  Asociación Civil Altermundi <info@altermundi.net>
---! SPDX-License-Identifier: AGPL-3.0-only
+-- LibreMesh
+-- Copyright (C) 2019  Gioacchino Mazzurco <gio@altermundi.net>
+-- Copyright (c) 2023  Javier Jorge <jjorge@inti.gob.ar>
+-- Copyright (c) 2023  Instituto Nacional de Tecnología Industrial
+-- Copyright (C) 2023  Asociación Civil Altermundi <info@altermundi.net>
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 local node_status = require("lime.node_status")
 local network = require("lime.network")
@@ -37,7 +37,7 @@ function shared_state_publish_wifi_links_info.get_wifi_links_info()
             tx_rate = station_stats.tx_rate,
             freq = freq,
             channel = chanenel,
-            --! dst_loc = {lat="FIXME",long="FIXME"} --if no location is found later no dst location will be informed
+            -- dst_loc = {lat="FIXME",long="FIXME"} --if no location is found later no dst location will be informed
         }
     end
     return links

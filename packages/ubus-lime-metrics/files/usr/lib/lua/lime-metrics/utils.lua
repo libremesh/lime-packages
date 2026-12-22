@@ -1,3 +1,5 @@
+#!/usr/bin/lua
+
 local lutils = require("lime.utils")
 
 local utils = {}

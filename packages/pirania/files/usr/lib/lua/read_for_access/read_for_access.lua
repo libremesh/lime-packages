@@ -1,3 +1,5 @@
+#!/usr/bin/lua
+
 local fs = require("nixio.fs")
 local utils = require("lime.utils")
 local config = require("lime.config")
@@ -42,7 +44,7 @@ function read_for_access.authorize_mac(mac)
 		content = content:gsub("(" .. mac .. ") %d+", "%1 " .. timestamp)
 		utils.write_file(read_for_access.AUTH_MACS_FILE, content)
 	end
-	--! redirects stdout and stderr to /dev/null to not trigger 502 Bad Gateway after read for access portal
+	-- redirects stdout and stderr to /dev/null to not trigger 502 Bad Gateway after read for access portal
 	os.execute("/usr/bin/captive-portal update > /dev/null 2>&1")
 end
 

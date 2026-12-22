@@ -1,3 +1,5 @@
+#!/usr/bin/lua
+
 local shared_state = require("shared-state")
 local utils = require("lime.utils")
 local config = require("lime.config")
@@ -40,7 +42,7 @@ function network_nodes._create_node()
 	local member = true
 	local ipv4 = uci:get("network", "lan", "ipaddr")
 	local ipv6 = uci:get("network", "lan", "ip6addr")
-	--! remove the netmask info
+	-- remove the netmask info
 	if ipv6 then
 		ipv6 = ipv6:gsub("/.*$", "")
 	end
@@ -50,14 +52,14 @@ function network_nodes._create_node()
 	return node
 end
 
---! Public API
+-- Public API
 
 function network_nodes.get_nodes()
 	local network_nodes_db = shared_state.SharedStateMultiWriter.new("network_nodes")
 	local node_and_links_db = shared_state.SharedState.new("nodes_and_links")
 
 	local nodes = {}
-	--! augment the node information from the network_nodes and the 'nodes_and_links' dbs
+	-- augment the node information from the network_nodes and the 'nodes_and_links' dbs
 	for hostname, node in pairs(network_nodes._nodes_from_db(network_nodes_db)) do
 		if node_and_links_db:get()[hostname] then
 			node.status = "recently_reachable"

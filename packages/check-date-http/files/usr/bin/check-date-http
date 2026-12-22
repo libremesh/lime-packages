@@ -1,8 +1,7 @@
 #!/usr/bin/lua
---! SPDX-License-Identifier: AGPL-3.0-only
---!
---! Copyright (C) 2019  Gioacchino Mazzurco <gio@altermundi.net>
---! Copyright (C) 2019  Nicolas Echaniz <nicoechaniz@altermundi.net>
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- Copyright (C) 2019  Gioacchino Mazzurco <gio@altermundi.net>
+-- Copyright (C) 2019  Nicolas Echaniz <nicoechaniz@altermundi.net>
 
 local libuci = require("uci")
 

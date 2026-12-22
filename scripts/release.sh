@@ -1,10 +1,11 @@
-#!/bin/sh
+#!/bin/bash
 # This script should be run both from master to create a new release's branch
 # and from inside a existing release's branch to do a new point release.
 
-([ "$(git config --get user.name)" = "Your Name" ] ||
-	[ "$(git config --get user.email)" = "you@example.com" ]) &&
+if [ "$(git config --get user.name)" = "Your Name" ] ||
+	[ "$(git config --get user.email)" = "you@example.com" ]; then
 	echo "Error: git repository not configured" && exit 1
+fi
 
 [ "$1" = "" ] && echo "Usage: ./release.sh <release>" && exit 1
 VALID=$(echo "$1" | grep -qE "(v|)[[:digit:]]{1,4}\.[[:digit:]]{1,3}\.[[:digit:]]{1,3}" && echo 1 || echo 0)
@@ -30,7 +31,7 @@ version_sed() {
 		"$SYS_MAKEFILE"
 }
 
-if [ "$(git branch --list $BRANCH)" = "" ]; then
+if [ "$(git branch --list "$BRANCH")" = "" ]; then
 	git switch -c "$BRANCH"
 else
 	git checkout "$BRANCH"
@@ -40,7 +41,7 @@ echo "Adjust config defaults"
 version_sed
 git add "$SYS_MAKEFILE"
 git commit -m "LibreMesh $TAG: adjust config defaults"
-git tag -a -m "LibreMesh $TAG release" $TAG
+git tag -a -m "LibreMesh $TAG release" "$TAG"
 
 echo "Restore branch defaults"
 RELEASE=""
@@ -50,12 +51,12 @@ git add "$SYS_MAKEFILE"
 git commit -m "LibreMesh $TAG: restore branch defaults"
 
 echo "Do you want to continue and publish the release?"
-read -p "Are you sure (Y/N)? " key
+read -rp "Are you sure (Y/N)? " key
 
 case $key in
 y | Y)
 	echo "Publishing the release"
-	git push --follow-tags $REPO $BRANCH
+	git push --follow-tags "$REPO" "$BRANCH"
 	;;
 n | N)
 	echo "Exiting"

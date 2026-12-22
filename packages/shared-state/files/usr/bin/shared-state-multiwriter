@@ -1,10 +1,9 @@
 #!/usr/bin/lua
---! SPDX-License-Identifier: AGPL-3.0-only
---!
---! Copyright (C) 2019  Gioacchino Mazzurco <gio@altermundi.net>
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- Copyright (C) 2019  Gioacchino Mazzurco <gio@altermundi.net>
 
---! Minimalistic CRDT-like shared state structure suitable for mesh networks
---! which handles conflicts in the same entry using last modified timestamp.
+-- Minimalistic CRDT-like shared state structure suitable for mesh networks
+-- which handles conflicts in the same entry using last modified timestamp.
 
 if type(arg[2]) ~= "string" or arg[2]:len() < 1 then
 	print (arg[0], "needs CRDT name to be specified as second argument")

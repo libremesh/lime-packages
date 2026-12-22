@@ -1,10 +1,10 @@
 #!/usr/bin/lua
 
---! LibreMesh
---! Copyright (c) 2024  Javier Jorge <jjorge@inti.gob.ar>
---! Copyright (c) 2024  Instituto Nacional de Tecnología Industrial
---! Copyright (C) 2024  Asociación Civil Altermundi <info@altermundi.net>
---! SPDX-License-Identifier: AGPL-3.0-only
+-- LibreMesh
+-- Copyright (c) 2024  Javier Jorge <jjorge@inti.gob.ar>
+-- Copyright (c) 2024  Instituto Nacional de Tecnología Industrial
+-- Copyright (C) 2024  Asociación Civil Altermundi <info@altermundi.net>
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 local JSON = require("luci.jsonc")
 local location = require("lime.location")
@@ -31,7 +31,7 @@ end
 function shared_state_links_info.add_own_location_to_links(links)
 	return {
 		links = links,
-		--! we are not interested in the community location.
+		-- we are not interested in the community location.
 		src_loc = location.get_node() or {
 			lat = "FIXME",
 			long = "FIXME",

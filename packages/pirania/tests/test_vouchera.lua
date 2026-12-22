@@ -128,7 +128,7 @@ describe("Vouchera tests #vouchera", function()
 		assert.is_true(vouchera.is_mac_authorized("aa:bb:cc:dd:ee:ff"))
 		assert.is.equal(voucher.status(), "active")
 
-		--! let's pretend that the expiration date is in the past now
+		-- let's pretend that the expiration date is in the past now
 		stub(os, "time", function()
 			return current_time_s + (101 * 60)
 		end)

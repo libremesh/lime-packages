@@ -1,3 +1,4 @@
+#!/usr/bin/lua
 local utils = {}
 
 local ft = require("firstbootwizard.functools")
@@ -69,7 +70,7 @@ function utils.split(str, sep)
 	return split(str, sep)
 end
 
---! splits a multiline string in a list of strings, one per line
+-- splits a multiline string in a list of strings, one per line
 local function lsplit(mlstring)
 	return split(mlstring, "\n")
 end

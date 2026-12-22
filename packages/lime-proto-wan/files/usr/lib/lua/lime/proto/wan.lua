@@ -1,11 +1,9 @@
 #!/usr/bin/lua
 
---! LibreMesh community mesh networks meta-firmware
---!
---! Copyright (C) 2014-2023  Gioacchino Mazzurco <gio@eigenlab.org>
---! Copyright (C) 2023  Asociación Civil Altermundi <info@altermundi.net>
---!
---! SPDX-License-Identifier: AGPL-3.0-only
+-- LibreMesh community mesh networks meta-firmware
+-- Copyright (C) 2014-2023  Gioacchino Mazzurco <gio@eigenlab.org>
+-- Copyright (C) 2023  Asociación Civil Altermundi <info@altermundi.net>
+-- SPDX-License-Identifier: AGPL-3.0-only
 
 local libuci = require("uci")
 local network = require("lime.network")
@@ -33,12 +31,12 @@ function wan.setup_interface(ifname, args)
 
 	if vlanId ~= "0" then
 		local vlanProto = args[3] or "8021q"
-		--! local nameSuffix = args[4] or "_wan"
+		-- local nameSuffix = args[4] or "_wan"
 
 		local owrtDeviceName = network.sanitizeIfaceName(ifname .. "_dev")
 
-		--! Do not use . as separator as this will make netifd create an 802.1q interface anyway
-		--! and sanitize ifname because it can contain dots as well (i.e. switch ports)
+		-- Do not use . as separator as this will make netifd create an 802.1q interface anyway
+		-- and sanitize ifname because it can contain dots as well (i.e. switch ports)
 		local linuxName = ifname:gsub("[^%w-]", "-") .. network.protoVlanSeparator .. vlanId
 
 		network.createDevice(owrtDeviceName, ifname, linuxName, vlanProto, { vid = vlanId })
@@ -52,9 +50,9 @@ function wan.setup_interface(ifname, args)
 
 	uci:save("network")
 
-	--! Accepting link local traffic also on WAN should not cause hazards.
-	--! It is very helpful in cases where the devices have problem to the other
-	--! ports, to have at least an addictional way to enter for rescue operation
+	-- Accepting link local traffic also on WAN should not cause hazards.
+	-- It is very helpful in cases where the devices have problem to the other
+	-- ports, to have at least an addictional way to enter for rescue operation
 	local ALLOW_WAN_LL_SECT = "lime_allow_wan_all_link_local"
 	uci:set("firewall", ALLOW_WAN_LL_SECT, "rule")
 	uci:set("firewall", ALLOW_WAN_LL_SECT, "name", ALLOW_WAN_LL_SECT)
