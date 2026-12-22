@@ -44,7 +44,7 @@ The experimental code still has serious issues that have to be solved, use it on
 
 #### Using the BuildRoot
 
-As explained above, in the instuctions on the website you will find where to specify the version of the code to compile.
+As explained above, in the instructions on the website you will find where to specify the version of the code to compile.
 
 #### Using the ImageBuilder
 
@@ -228,7 +228,7 @@ If you planning to use encrypted mesh, you need to make sure to have the `wpad-m
 ```
 -wpad-basic-mbedtls wpad-mesh-mbedtls
 ```
-If you want to save some space on the devices flash, there are some packages that can savely be excluded. For example, you can remove `lime-debug` from the above example and save about 540KB. Append `-ppp -ppp-mod-pppoe` to save another 140KB (if you don't need pppoe).
+If you want to save some space on the devices flash, there are some packages that can safely be excluded. For example, you can remove `lime-debug` from the above example and save about 540KB. Append `-ppp -ppp-mod-pppoe` to save another 140KB (if you don't need pppoe).
 
 ## Testing
 
