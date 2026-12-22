@@ -68,7 +68,7 @@ sandbox   - Experiments (will never be merged).
 ```
 
 #### `<name>`
-Always use dashes to seperate words, and keep it short.
+Always use dashes to separate words, and keep it short.
 
 ##### Examples
 ```

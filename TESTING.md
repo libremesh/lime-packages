@@ -40,7 +40,7 @@ Use `LUA_ENABLE_LOGGING=1 ./run_tests` if you want to send the logging to stdout
 The lua code of package `foo` should be in the *expanded files tree structure* form:
 `package/foo/files/usr/lib/lua/foo.lua`
 
-Test files live inside a `tests` directory with its names begining with `test_`:
+Test files live inside a `tests` directory with its names beginning with `test_`:
 ```
 package/foo/tests/test_foo.lua
 package/foo/tests/test_utils.lua
@@ -113,7 +113,7 @@ This way the functions `test_utils.setup_test_uci()` and `test_utils.teardown_te
 foo.search_paths = {"/usr/lib/lua/lime/hwd/*.lua"}
 ```
 * Execution of *commands with side effects*, like `os.execute('reboot')`, should be put inside a library function like `foo._reboot()` and then using [stubs or mocks in the tests](https://olivinelabs.com/busted/#spies-mocks-stubs). Even better is to separate the *logic part* of the code of the *executional part* so in the test you don't even have to `mock` this.
-* Put special atention on untrivial logic: regex, parsing, multiple ifs, nested conditions.
+* Put special attention on untrivial logic: regex, parsing, multiple ifs, nested conditions.
 * Testing trivialities is not helpful, but if you have trivial code you should have at least one test just to *run through the code* so you know you don't have syntax or require errors. This helps to future developers when then want to perform refactoring.
 * Use `setup() / teardown()` and `before_each() / after_each()` to refactor repeated code in the tests.
 * Look to existing tests to find inspiration.
@@ -167,7 +167,7 @@ This environment is also used by `run_tests` script.
 The idea behind this script is simple:
 * creates the testing docker image if it is not available
 * sets the search path of the tests for `buster`
-* sets the lua library paths, prepending the fake library paths and adding the paths to the libremesh packages with `packages/lime-system/files/usr/lib/lua/?.lua`. This doesn't work automaticaly for every package if the paths does not use the *files/path/to/final/destination*. So if you want to test some package without the files convention maybe it would be good to move the package to this convention. Also it does not work if the lua module we want to test does not finish with `.lua`, in this case the path must be explicitly added (how to do this [here](https://blog.freifunk.net/2019/06/03/gsoc-2019-evaluating-options-to-do-unit-and-integration-tests-in-libremesh-and-a-first-working-example/)).
+* sets the lua library paths, prepending the fake library paths and adding the paths to the libremesh packages with `packages/lime-system/files/usr/lib/lua/?.lua`. This doesn't work automatically for every package if the paths does not use the *files/path/to/final/destination*. So if you want to test some package without the files convention maybe it would be good to move the package to this convention. Also it does not work if the lua module we want to test does not finish with `.lua`, in this case the path must be explicitly added (how to do this [here](https://blog.freifunk.net/2019/06/03/gsoc-2019-evaluating-options-to-do-unit-and-integration-tests-in-libremesh-and-a-first-working-example/)).
 * runs the tests using the dockertestshell
 
 `run_tests` also passes the first argument as an argument to busted so you can do things like`./run_tests --help` to see the busted help, or `./run_tests '--tags=footag --verbose'` so only the tests that have the tag `#footag` in the description of the test are run
