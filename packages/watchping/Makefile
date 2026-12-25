@@ -8,6 +8,7 @@ define Package/$(PKG_NAME)
   SECTION:=utils
   CATEGORY:=Utilities
   TITLE:=Ping a host and run customizable actions (hooks) on timeout/recovery.
+  DEPENDS:=+ip
   MAINTAINER:=Gui Iribarren <gui@altermundi.net>
   PKGARCH:=all
 endef
