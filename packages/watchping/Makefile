@@ -13,7 +13,7 @@ define Package/$(PKG_NAME)
 endef
 
 define Package/$(PKG_NAME)/description
-  Checks reachability of given host(s) through particular interface(s) (e.g. 8.8.8.8 on WAN).
+  Checks reachability of given host(s) through particular interface(s) (e.g. Quad9 on WAN).
   Action hooks are run from /etc/watchping/*.d/
   Configuration is done in /etc/config/system.
 endef
