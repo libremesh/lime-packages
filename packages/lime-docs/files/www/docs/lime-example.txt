@@ -386,3 +386,18 @@ config hwd_watchcat periodic_reboot
 	option mode 'periodic_reboot'
 	option period '27h'
 	option forcedelay '1m'
+
+#########################################################
+### Watchping specific sections
+
+# Ping to internet from a device without a wan interface via i.e. a babeld route
+
+config watchping 'watchping'
+  option interface 'internet'                           # Must not be null, the value is used for hookname if unspecified, the value is also passed to hooks
+	option timeout '2m'
+	option pinghosts '1.1.1.1 9.9.9.9'
+	option pinginterval '20s'
+#	option hookname 'internet'                            # hooks directory i.e. /etc/watchping/internet-ok.d or /etc/watchping/internet-fail.d
+	option device ''                                      # specific network device to use i.e. lan1_17
+#	option forcedelay '20s'                               # a minimum delay of 15s is always set. Use this to increase the delay, here 15s+20s
+#	option pinghosts_mode 'all'                           # by default run ok hooks if a single host is up, set 'all' to run ok hooks when all are reachable and run fail hooks if a single host fails

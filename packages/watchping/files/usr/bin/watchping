@@ -1,38 +1,51 @@
 #!/bin/sh
 
-interface="${1:?}"
+interface="${1:-}"
 timeout="${2:?}"
 pinghosts="${3:?}"
 pinginterval="${4:?}"
 hookname="${5:?}"
+device="${6:-}"
+pinghosts_mode="${7:-}"
+
+first_run=1
 
 run_hooks() {
 	reason="$1"
-	interface="$2"
+	hookname="$2"
+	interface="$3"
+	device="$4"
+	pinghosts_mode="$5"
+	hosts="$6"
 	last_hooks_run="$reason"
-	for hook in "/etc/watchping/$interface-$reason.d/"*; do
-		[ -x "$hook" ] && $hook
+	for hook in "/etc/watchping/$hookname-$reason.d/"*; do
+		[ -x "$hook" ] || return
+		sh -c "INTERFACE='$interface' DEVICE='$device' PINGHOSTS_MODE='$pinghosts_mode' HOSTS='$hosts' $hook" >/dev/null
 	done
 }
 
 watchping_ping() {
-	local ifname="$1"
+	local interface="$1"
 	local timeout="$2"
 	local pinghosts="$3"
 	local pinginterval="$4"
 	local hookname="$5"
+	local device="$6"
+	local pinghosts_mode="$7"
 	local last_hooks_run="undefined"
+	local ping_device=""
 
-	if [ ! -r "/sys/class/net/$ifname/ifindex" ]; then
-		echo "Interface $ifname unsupported or not found!"
-		exit 1
-	fi
+	[ -z "$hookname" ] && hookname="$interface"
+	[ -z "$device" ] || ping_device="-I $device"
 
-	[ -z "$hookname" ] && hookname="$ifname"
 	time_now="$(cat /proc/uptime)"
 	time_now="${time_now%%.*}"
 	time_lastcheck="$time_now"
-	time_lastcheck_withinternet="$time_now"
+	# on first run avoid that the initial time_lastcheck_withinternet is equal to time_now to prevent false positive hooks
+	time_lastcheck_withinternet="$((time_now - 1))"
+	time_failure="0"
+	fail_hosts=""
+	r=false
 
 	while true; do
 		# account for the time ping took to return. With a ping interval of 5s, ping might take more than that, so it is important to avoid even more delay.
@@ -40,31 +53,62 @@ watchping_ping() {
 		time_now="${time_now%%.*}"
 		time_diff="$((time_now - time_lastcheck))"
 
-		[ "$time_diff" -lt "$pinginterval" ] && {
-			sleep_time="$((pinginterval - time_diff))"
-			sleep "$sleep_time"
-		}
+		if [ "$first_run" = 0 ]; then
+			[ "$time_diff" -lt "$pinginterval" ] && {
+				sleep_time="$((pinginterval - time_diff))"
+				sleep "$sleep_time"
+			}
+		else
+			first_run=0
+		fi
 
 		time_now="$(cat /proc/uptime)"
 		time_now="${time_now%%.*}"
 		time_lastcheck="$time_now"
 
 		for host in $pinghosts; do
-			if ping -I "$ifname" -c 1 "$host" >/dev/null; then
+			# shellcheck disable=SC2086
+			ping $ping_device -c1 $host >/dev/null 2>&1 && r=true || r=false
+			if [ "$r" = true ]; then
 				time_lastcheck_withinternet="$time_now"
 			else
 				time_diff="$((time_now - time_lastcheck_withinternet))"
 			fi
+			if [ "$pinghosts_mode" != "all" ]; then
+				[ "$r" = true ] && break
+			else
+				if [ "$r" != true ]; then
+					if [ -z "$fail_hosts" ]; then
+						# first host first fail
+						time_failure="$time_now"
+						fail_hosts="$host"
+						time_diff="0"
+					else
+						# if the host continue to fail update time_diff else add it
+						echo "$fail_hosts" | grep -q "$host" && time_diff=$((time_now - time_failure)) || fail_hosts="$fail_hosts $host"
+					fi
+					# logger -p daemon.info -t "watchping[$$]" "cmd=ping $ping_device -c 1 $host,result=$r,timeout=$timeout,time_lastcheck=$time_lastcheck,fail_hosts=$fail_hosts,time_now=$time_now,time_failure=$time_failure,time_diff=$time_diff,time_lastcheck_withinternet=$time_lastcheck_withinternet"
+					[ "$time_diff" -ge "$timeout" ] && break
+				elif echo "$fail_hosts" | grep -q "$host"; then
+					# Remove host from fail_hosts
+					fail_hosts=$(echo "$fail_hosts" | sed -e "s,^$host\($\|\ \),," -e "s,\ $host\ , ," -e "s,\ $host$,,")
+					# execute hooks when internet return
+					[ -z "$fail_host" ] && break
+				fi
+				# Reset ping results of other targets if there are failing hosts else reset the time_failure
+				[ -n "$fail_hosts" ] && time_lastcheck_withinternet="$((time_now - 1))" || time_failure="0"
+			fi
+			# logger -p daemon.info -t "watchping[$$]" "cmd=ping $ping_device -c 1 $host,result=$r,timeout=$timeout,time_lastcheck=$time_lastcheck,fail_hosts=$fail_hosts,time_now=$time_now,time_failure=$time_failure,time_diff=$time_diff,time_lastcheck_withinternet=$time_lastcheck_withinternet"
 		done
 
 		if [ "$time_diff" -ge "$timeout" ] && [ "$last_hooks_run" != "fail" ]; then
 			logger -p daemon.info -t "watchping[$$]" "no ping reply for $time_diff seconds. Running $hookname-fail.d hooks..."
-			run_hooks fail "$hookname"
+			run_hooks fail "$hookname" "$interface" "$device" "$pinghosts_mode" "$fail_hosts"
 		elif [ "$time_lastcheck_withinternet" = "$time_now" ] && [ "$last_hooks_run" != "ok" ]; then
-			logger -p daemon.info -t "watchping[$$]" "ping reply. Running $hookname-ok.d hooks..."
-			run_hooks ok "$hookname"
+			logger -p daemon.info -t "watchping[$$]" "ping $host reply. Running $hookname-ok.d hooks..."
+			run_hooks ok "$hookname" "$interface" "$device" "$pinghosts_mode" "$pinghosts"
 		fi
 	done
 }
 
-watchping_ping "$interface" "$timeout" "$pinghosts" "$pinginterval" "$hookname"
+watchping_ping "$interface" "$timeout" "$pinghosts" "$pinginterval" "$hookname" "$device" "$pinghosts_mode"

@@ -4,11 +4,14 @@
 
 include ../../libremesh.mk
 
+PKG_VERSION=2026.12.0
+PKG_RELEASE=1
+
 define Package/$(PKG_NAME)
   SECTION:=utils
   CATEGORY:=Utilities
   TITLE:=Ping a host and run customizable actions (hooks) on timeout/recovery.
-  MAINTAINER:=Gui Iribarren <gui@altermundi.net>
+  MAINTAINER:=Samuele Longhi <agave@dracaena.it>
   PKGARCH:=all
 endef
 
