@@ -38,6 +38,12 @@ describe("Pirania redirect request handler #portalredirect", function()
 		)
 	end)
 
+	it("sends a 302 status line with a reason phrase, otherwise uhttpd answers 200", function()
+		local handle_request = require("redirect")
+		handle_request(FAKE_ENV)
+		assert.stub(uhttpd.send).was_called_with("Status: 302 Found\r\n")
+	end)
+
 	it("should redirect to read_for_access portal when vouchers are non active", function()
 		local handle_request = require("redirect")
 		local portal_domain = uci:get("pirania", "base_config", "portal_domain")

@@ -209,3 +209,45 @@ describe("read_for_access cgi_handler authorize_mac #readforaccess", function()
 		test_utils.teardown_test_uci(uci)
 	end)
 end)
+
+describe("Pirania CGI scripts response #piraniacgi", function()
+	local CGI_DIR = "packages/pirania/files/www/cgi-bin/pirania/"
+	local REDIRECT_URL = "http://thisnode.info/portal/some.html?prev=http%3A%2F%2Foriginal.url%2F"
+	local CGI_SCRIPTS = {
+		preactivate_voucher = handlers,
+		activate_voucher = handlers,
+		authorize_mac = rfa_handlers,
+	}
+	local snapshot
+
+	-- run a CGI script with a fake io.stdout and return everything it writes
+	local function run_cgi(name)
+		local script = assert(loadfile(CGI_DIR .. name))
+		local output = {}
+		local fake_stdout = {
+			write = function(_, text)
+				table.insert(output, text)
+			end,
+		}
+		setfenv(script, setmetatable({ io = { stdout = fake_stdout } }, { __index = _G }))
+		script()
+		return table.concat(output)
+	end
+
+	for name, module in pairs(CGI_SCRIPTS) do
+		it(name .. " sends a 302 status line with a reason phrase, otherwise uhttpd answers 200", function()
+			stub(module, name, function()
+				return REDIRECT_URL
+			end)
+			assert.is_equal("Status: 302 Found\r\nLocation: " .. REDIRECT_URL .. "\r\n\r\n", run_cgi(name))
+		end)
+	end
+
+	before_each("", function()
+		snapshot = assert:snapshot()
+	end)
+
+	after_each("", function()
+		snapshot:revert()
+	end)
+end)

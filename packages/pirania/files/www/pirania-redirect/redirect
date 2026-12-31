@@ -21,7 +21,7 @@ function handle_request (env)
   end
   local redirect_url = method .. portal_domain .. redirect_path .. "?prev=" .. origin_url
 
-  uhttpd.send("Status: 302 \r\n")
+  uhttpd.send("Status: 302 Found\r\n")
   uhttpd.send("Location: " .. redirect_url .. "\r\n")
   uhttpd.send("\r\n") --! indicate uhttpd to send the response
 end
