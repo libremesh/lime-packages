@@ -15,8 +15,16 @@ setup_hotspot_watchping() {
     fi
 }
 
+# babeld-auto-gw-mode only announces to the mesh default routes with proto 7
+announce_hotspot_gateway() {
+    [ "$interface" = "client-wwan" ] || return
+    [ -n "$router" ] || return
+    ip route replace default via "${router%% *}" dev "$interface" proto 7 metric 21
+}
+
 case "$1" in
 	renew|bound)
 		setup_hotspot_watchping
+		announce_hotspot_gateway
 	;;
 esac

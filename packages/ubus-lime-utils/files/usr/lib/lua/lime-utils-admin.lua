@@ -78,12 +78,38 @@ end
 --! Creates a client connection to a wifi hotspot
 function limeutilsadmin.hotspot_wwan_enable(msgArg)
 	local msg = msgArg or {}
-	local status, errmsg = hotspot_wwan.safe_enable(msg.ssid, msg.password, msg.encryption, msg.radio)
+	local status, errmsg = hotspot_wwan.safe_enable(
+		msg.ssid,
+		msg.password,
+		msg.encryption,
+		msg.radio,
+		msg.disable_mesh == true,
+		msg.hidden == true
+	)
 	if status then
 		return { status = "ok" }
 	else
 		return { status = "error", message = errmsg }
 	end
+end
+
+--! List the wifi networks that can be used as a hotspot
+function limeutilsadmin.hotspot_wwan_scan()
+	return { status = "ok", networks = hotspot_wwan.scan() }
+end
+
+--! Details of the wifi network that is being used
+function limeutilsadmin.hotspot_wwan_get_client()
+	local result = hotspot_wwan.client()
+	result.status = "ok"
+	return result
+end
+
+--! List the radios and how many mesh links each one has
+function limeutilsadmin.hotspot_wwan_get_radios()
+	local result = hotspot_wwan.radios()
+	result.status = "ok"
+	return result
 end
 
 function limeutilsadmin.hotspot_wwan_disable(msgArg)

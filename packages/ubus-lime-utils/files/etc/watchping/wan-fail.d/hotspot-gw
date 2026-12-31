@@ -1,0 +1,8 @@
+#!/bin/sh
+# When the default route of the WAN is removed babeld stops announcing any
+# default route, until a new one shows up. Add the one of the hotspot again.
+# This has to run after babeld-gw.
+gw=$(ip -4 route show default dev client-wwan proto 7 2>/dev/null | cut -d' ' -f3)
+[ -n "$gw" ] || exit 0
+ip route del default via "$gw" dev client-wwan proto 7 metric 21
+ip route add default via "$gw" dev client-wwan proto 7 metric 21

@@ -152,6 +152,7 @@ describe("ubus-lime-utils-admin tests #ubuslimeutilsadmin", function()
 	end)
 
 	it("test hotspot_wwan_enable default args", function()
+		uci:set("wireless", "radio0", "wifi-device")
 		stub(hotspot_wwan, "_apply_change", function()
 			return true
 		end)
@@ -164,6 +165,7 @@ describe("ubus-lime-utils-admin tests #ubuslimeutilsadmin", function()
 	end)
 
 	it("test hotspot_wwan_enable no obj as arg", function()
+		uci:set("wireless", "radio0", "wifi-device")
 		stub(hotspot_wwan, "_apply_change", function()
 			return true
 		end)
@@ -183,13 +185,36 @@ describe("ubus-lime-utils-admin tests #ubuslimeutilsadmin", function()
 			return true
 		end)
 		rpcd_call(ubus_lime_utils, { "call", "hotspot_wwan_enable" }, '{"radio":"radio1", "password": "mypass"}')
-		assert.stub(hotspot_wwan.safe_enable).was.called_with(nil, "mypass", nil, "radio1")
+		assert.stub(hotspot_wwan.safe_enable).was.called_with(nil, "mypass", nil, "radio1", false, false)
+
+		rpcd_call(
+			ubus_lime_utils,
+			{ "call", "hotspot_wwan_enable" },
+			'{"ssid":"foo", "password":"mypass12", "encryption":"sae", "radio":"radio1", "disable_mesh":true, "hidden":true}'
+		)
+		assert.stub(hotspot_wwan.safe_enable).was.called_with("foo", "mypass12", "sae", "radio1", true, true)
 
 		stub(hotspot_wwan, "disable", function()
 			return true
 		end)
 		rpcd_call(ubus_lime_utils, { "call", "hotspot_wwan_disable" }, '{"radio":"radio1"}')
 		assert.stub(hotspot_wwan.disable).was.called_with("radio1")
+	end)
+
+	it("test hotspot_wwan_scan and hotspot_wwan_get_radios", function()
+		stub(hotspot_wwan, "scan", function()
+			return { { ssid = "foo" } }
+		end)
+		stub(hotspot_wwan, "radios", function()
+			return { radios = { { name = "radio0" } }, wired_links = 2 }
+		end)
+		local response = rpcd_call(ubus_lime_utils, { "call", "hotspot_wwan_scan" }, "")
+		assert.is.equal("ok", response.status)
+		assert.is.equal("foo", response.networks[1].ssid)
+		response = rpcd_call(ubus_lime_utils, { "call", "hotspot_wwan_get_radios" }, "")
+		assert.is.equal("ok", response.status)
+		assert.is.equal("radio0", response.radios[1].name)
+		assert.is.equal(2, response.wired_links)
 	end)
 
 	before_each("", function()
