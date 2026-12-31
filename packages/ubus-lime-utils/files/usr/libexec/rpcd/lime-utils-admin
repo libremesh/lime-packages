@@ -57,6 +57,21 @@ local function hotspot_wwan_disable(msg)
     return utils.printJson(result)
 end
 
+local function hotspot_wwan_scan()
+    local result = limeutilsadmin.hotspot_wwan_scan()
+    return utils.printJson(result)
+end
+
+local function hotspot_wwan_get_client()
+    local result = limeutilsadmin.hotspot_wwan_get_client()
+    return utils.printJson(result)
+end
+
+local function hotspot_wwan_get_radios()
+    local result = limeutilsadmin.hotspot_wwan_get_radios()
+    return utils.printJson(result)
+end
+
 local function safe_reboot(msg)
     local result = limeutilsadmin.safe_reboot(msg)
     utils.printJson(result)
@@ -69,7 +84,11 @@ local methods = {
     firmware_upgrade = { fw_path = 'value', preserve_config = 'value', metadata = 'value', fw_type = 'value'},
     last_upgrade_metadata = { no_params = 0 },
     firmware_confirm = { no_params = 0 },
-    hotspot_wwan_enable = { radio = 'value', ssid = 'value', password = 'value', encryption = 'value'},
+    hotspot_wwan_enable = { radio = 'value', ssid = 'value', password = 'value', encryption = 'value',
+        disable_mesh = true, hidden = true },
+    hotspot_wwan_scan = { no_params = 0 },
+    hotspot_wwan_get_radios = { no_params = 0 },
+    hotspot_wwan_get_client = { no_params = 0 },
     hotspot_wwan_disable = { radio = 'value' },
     safe_reboot = {action = 'value', value = 'value'},
 }
@@ -89,6 +108,9 @@ if arg[1] == 'call' then
     elseif  arg[2] == 'firmware_confirm' then firmware_confirm(msg)
     elseif  arg[2] == 'hotspot_wwan_enable' then hotspot_wwan_enable(msg)
     elseif  arg[2] == 'hotspot_wwan_disable' then hotspot_wwan_disable(msg)
+    elseif  arg[2] == 'hotspot_wwan_scan' then hotspot_wwan_scan(msg)
+    elseif  arg[2] == 'hotspot_wwan_get_client' then hotspot_wwan_get_client(msg)
+    elseif  arg[2] == 'hotspot_wwan_get_radios' then hotspot_wwan_get_radios(msg)
     elseif arg[2] == 'safe_reboot' then safe_reboot(msg)
     else utils.printJson({ error = "Method not found" })
     end

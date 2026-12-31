@@ -133,6 +133,7 @@ function limeutils.hotspot_wwan_get_status(msgArg)
 			enabled = status.enabled,
 			connected = status.connected,
 			signal = status.signal,
+			error = status.error,
 		}
 	else
 		return { status = "error", message = errmsg }
